@@ -3,12 +3,11 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
+            <file>file:/C:/Users/admin/Downloads/ASG_PRJ301-master/Assignment/web/WEB-INF/jsp/admin/requests.jsp</file>
             <file>file:/C:/Users/admin/Downloads/ASG_PRJ301-master/Assignment/web/WEB-INF/jsp/common/sidebar.jsp</file>
-            <file>file:/C:/Users/admin/Downloads/ASG_PRJ301-master/Assignment/web/WEB-INF/jsp/management/apartments.jsp</file>
-            <file>file:/C:/Users/admin/Downloads/ASG_PRJ301-master/Assignment/web/WEB-INF/jsp/common/pagination.jsp</file>
             <file>file:/C:/Users/admin/Downloads/ASG_PRJ301-master/Assignment/web/WEB-INF/jsp/admin/homepage.jsp</file>
-            <file>file:/C:/Users/admin/Downloads/ASG_PRJ301-master/Assignment/web/WEB-INF/jsp/management/requests.jsp</file>
-            <file>file:/C:/Users/admin/Downloads/ASG_PRJ301-master/Assignment/web/WEB-INF/jsp/management/bills.jsp</file>
+            <file>file:/C:/Users/admin/Downloads/ASG_PRJ301-master/Assignment/web/WEB-INF/jsp/admin/apartments.jsp</file>
+            <file>file:/C:/Users/admin/Downloads/ASG_PRJ301-master/Assignment/web/WEB-INF/jsp/admin/bills.jsp</file>
         </group>
     </open-files>
 </project-private>

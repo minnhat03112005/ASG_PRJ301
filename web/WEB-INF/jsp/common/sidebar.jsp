@@ -215,16 +215,17 @@
 
     <%-- ADMIN --%>
     <% if ("ADMIN".equals(role)) { %>
-        <li class="menu-header menu-text">Hệ thống</li>
-        <li><a href="<%= currentPath %>/admin/users"><i class="fas fa-users-cog"></i><span class="menu-text">Quản lý người dùng</span></a></li>
-    <% } %>
+            <li class="menu-header menu-text">Hệ thống</li>
+            <li><a href="<%= currentPath %>/admin/homepage"><i class="fas fa-chart-line"></i><span class="menu-text">Trang chủ</span></a></li>
+            <li><a href="<%= currentPath %>/admin/users"><i class="fas fa-users-cog"></i><span class="menu-text">Quản lý người dùng</span></a></li>
+        <% } %>
 
     <%-- MANAGEMENT --%>
     <% if ("MANAGEMENT".equals(role) || "ADMIN".equals(role)) { %>
         <li class="menu-header menu-text">Ban Quản Lý</li>
-        <li><a href="<%= currentPath %>/management/apartments"><i class="fas fa-city"></i><span class="menu-text">Thông tin Căn hộ/Thuê</span></a></li>
-        <li><a href="<%= currentPath %>/management/requests"><i class="fas fa-tasks"></i><span class="menu-text">Phê duyệt & Gán việc</span></a></li>
-        <li><a href="<%= currentPath %>/management/bills"><i class="fas fa-file-invoice-dollar"></i><span class="menu-text">Quản lý Phí dịch vụ</span></a></li>
+        <li><a href="<%= currentPath %>/management/apartments"><i class="fas fa-city"></i><span class="menu-text">Quản lý Căn hộ</span></a></li>
+        <li><a href="<%= currentPath %>/management/requests"><i class="fas fa-tasks"></i><span class="menu-text">Quản lý Yêu cầu</span></a></li>
+        <li><a href="<%= currentPath %>/management/bills"><i class="fas fa-file-invoice-dollar"></i><span class="menu-text">Quản lý Hóa đơn</span></a></li>
     <% } %>
 
     <%-- STAFF --%>
