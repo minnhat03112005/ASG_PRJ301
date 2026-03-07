@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-private xmlns="http://www.netbeans.org/ns/project-private/1">
+    <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
+    <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
+        <group>
+            <file>file:/D:/Documents/NetBeansProjects/Assignment/web/WEB-INF/jsp/admin/blocks.jsp</file>
+            <file>file:/D:/Documents/NetBeansProjects/Assignment/src/java/com/chungcu/servlet/admin/UserServlet.java</file>
+            <file>file:/D:/Documents/NetBeansProjects/Assignment/src/java/com/chungcu/dao/UserDAO.java</file>
+            <file>file:/D:/Documents/NetBeansProjects/Assignment/src/java/com/chungcu/model/User.java</file>
+            <file>file:/D:/Documents/NetBeansProjects/Assignment/src/java/com/chungcu/servlet/admin/ApartmentServlet.java</file>
+            <file>file:/D:/Documents/NetBeansProjects/Assignment/web/WEB-INF/jsp/login.jsp</file>
+            <file>file:/D:/Documents/NetBeansProjects/Assignment/web/WEB-INF/jsp/admin/users.jsp</file>
+            <file>file:/D:/Documents/NetBeansProjects/Assignment/web/WEB-INF/jsp/admin/apartments.jsp</file>
+        </group>
+    </open-files>
+</project-private>
