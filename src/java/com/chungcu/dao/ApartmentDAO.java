@@ -97,6 +97,21 @@ public class ApartmentDAO {
         return list;
     }
 
+    /** Lấy các căn hộ mà user là chủ hộ (owner_id). Dùng cho form tạo yêu cầu của cư dân. */
+    public List<Apartment> findByOwner(int userId) throws SQLException {
+        String sql = "SELECT id, block_id, floor, number, area, owner_id, tenant_rep_id, is_rented FROM Apartments WHERE owner_id = ? ORDER BY block_id, floor, number";
+        List<Apartment> list = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        }
+        return list;
+    }
+
     public List<Apartment> findByOwnerOrTenantRep(int userId) throws SQLException {
         String sql = "SELECT id, block_id, floor, number, area, owner_id, tenant_rep_id, is_rented FROM Apartments WHERE owner_id = ? OR tenant_rep_id = ? ORDER BY block_id, floor, number";
         List<Apartment> list = new ArrayList<>();

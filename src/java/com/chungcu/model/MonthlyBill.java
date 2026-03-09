@@ -14,6 +14,7 @@ public class MonthlyBill implements Serializable {
     private int year;
     private BigDecimal serviceFee;
     private BigDecimal waterFee;
+    private BigDecimal waterUsage;  // So khoi nuoc da su dung
     private BigDecimal parkingFee;
     private BigDecimal total;
     private String status;
@@ -68,6 +69,14 @@ public class MonthlyBill implements Serializable {
 
     public void setWaterFee(BigDecimal waterFee) {
         this.waterFee = waterFee;
+    }
+
+    public BigDecimal getWaterUsage() {
+        return waterUsage;
+    }
+
+    public void setWaterUsage(BigDecimal waterUsage) {
+        this.waterUsage = waterUsage;
     }
 
     public BigDecimal getParkingFee() {

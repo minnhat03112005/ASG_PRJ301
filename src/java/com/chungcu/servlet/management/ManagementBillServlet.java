@@ -58,6 +58,7 @@ public class ManagementBillServlet extends HttpServlet {
                 int        year        = Integer.parseInt(request.getParameter("year").trim());
                 BigDecimal serviceFee  = parseDec(request.getParameter("service_fee"));
                 BigDecimal waterFee    = parseDec(request.getParameter("water_fee"));
+                BigDecimal waterUsage  = parseDec(request.getParameter("water_usage"));
                 BigDecimal parkingFee  = parseDec(request.getParameter("parking_fee"));
                 BigDecimal total       = serviceFee.add(waterFee).add(parkingFee);
 
@@ -68,7 +69,7 @@ public class ManagementBillServlet extends HttpServlet {
                 }
 
                 // Dung insertDirect - khong can goi apartmentDAO.findById()
-                billDAO.insertDirect(apartmentId, month, year, serviceFee, waterFee, parkingFee, total, "Chưa thanh toán");
+                billDAO.insertDirect(apartmentId, month, year, serviceFee, waterFee, waterUsage, parkingFee, total, "Chưa thanh toán");
                 response.sendRedirect(ctx + "/management/bills?msg=" + enc("Tạo hóa đơn thành công!"));
 
             } else {
