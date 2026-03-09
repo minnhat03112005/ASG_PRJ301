@@ -14,9 +14,9 @@ public class RequestDAO {
     private final MoveTimeSlotDAO moveTimeSlotDAO = new MoveTimeSlotDAO();
     private final RequestProgressDAO progressDAO = new RequestProgressDAO();
 
-    /** Dem yeu cau chua xu ly: loai tru 'Hoàn thành', 'Từ chối', 'Đã giao' */
+    /** Dem yeu cau chua xu ly */
     public int countPending() throws SQLException {
-        String sql = "SELECT COUNT(*) FROM Requests WHERE status NOT LIKE N'Hoàn thành' AND status NOT LIKE N'Từ chối' AND status NOT LIKE N'Đã giao'";
+        String sql = "SELECT COUNT(*) FROM Requests WHERE status NOT LIKE N'Hoàn thành' AND status NOT LIKE N'Từ chối' AND status NOT LIKE N'Đã gửi'";
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -128,7 +128,7 @@ public class RequestDAO {
     }
 
     public boolean assignStaff(int requestId, int staffId) throws SQLException {
-        String sql = "UPDATE Requests SET assigned_staff_id = ?, status = N'Đã giao', updated_at = GETDATE() WHERE id = ?";
+        String sql = "UPDATE Requests SET assigned_staff_id = ?, status = N'Đã gửi', updated_at = GETDATE() WHERE id = ?";
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, staffId);
@@ -138,7 +138,7 @@ public class RequestDAO {
     }
 
     public boolean approve(int requestId, int approvedByUserId) throws SQLException {
-        String sql = "UPDATE Requests SET approved_by_id = ?, approved_at = GETDATE(), status = N'Đã phê duyệt', updated_at = GETDATE() WHERE id = ?";
+        String sql = "UPDATE Requests SET approved_by_id = ?, approved_at = GETDATE(), status = N'Đã duyệt yêu cầu', updated_at = GETDATE() WHERE id = ?";
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, approvedByUserId);

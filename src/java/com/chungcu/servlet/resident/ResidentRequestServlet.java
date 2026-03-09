@@ -37,7 +37,7 @@ public class ResidentRequestServlet extends HttpServlet {
             return;
         }
         try {
-            List<Apartment> apartments = apartmentDAO.findByOwnerOrTenantRep(u.getId());
+            List<Apartment> apartments = apartmentDAO.findAll();
             List<Request> allRequests = new ArrayList<>();
             for (Apartment a : apartments) {
                 allRequests.addAll(requestDAO.findByApartmentId(a.getId()));
@@ -93,13 +93,7 @@ public class ResidentRequestServlet extends HttpServlet {
                 doGet(request, response);
                 return;
             }
-            boolean canAccess = a.getOwner() != null && a.getOwner().getId() == u.getId()
-                    || a.getTenantRep() != null && a.getTenantRep().getId() == u.getId();
-            if (!canAccess) {
-                request.setAttribute("error", "Bạn không có quyền tạo yêu cầu cho căn hộ này.");
-                doGet(request, response);
-                return;
-            }
+            // Cho phep resident tao yeu cau cho bat ky can ho nao trong he thong
             Request r = new Request();
             r.setApartment(a);
             r.setCreatedBy(u);

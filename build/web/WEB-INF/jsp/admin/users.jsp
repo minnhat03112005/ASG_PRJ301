@@ -351,7 +351,8 @@
                                                                                                 </span>
                                                                                                 <span class="user-un">@
                                                                                                     <%= u.getUsername()
-                                                                                                        %></span>
+                                                                                                        %>
+                                                                                                </span>
                                                                                             </div>
                                                                                         </td>
                                                                                         <td>
@@ -382,16 +383,18 @@
                                                                                             </span>
                                                                                         </td>
                                                                                         <td>
-                                                                                            <a href="<%= ctx %>/admin/users?action=toggleStatus&id=<%= u.getId() %>"
-                                                                                                class="status-pill <%= u.isActive() ? "
-                                                                                                status-active"
-                                                                                                : "status-inactive" %>">
-                                                                                                <span
-                                                                                                    style="height: 6px; width: 6px; border-radius: 50%; background: currentColor; margin-right: 8px;"></span>
-                                                                                                <%= u.isActive()
-                                                                                                    ? "Hoạt động"
-                                                                                                    : "Đã khóa" %>
-                                                                                            </a>
+                                                                                            <% String
+                                                                                                statusClass=u.isActive()
+                                                                                                ? "status-active"
+                                                                                                : "status-inactive" ; %>
+                                                                                                <a href="<%= ctx %>/admin/users?action=toggleStatus&id=<%= u.getId() %>"
+                                                                                                    class="status-pill <%= statusClass %>">
+                                                                                                    <span
+                                                                                                        style="height: 6px; width: 6px; border-radius: 50%; background: currentColor; margin-right: 8px;"></span>
+                                                                                                    <%= u.isActive()
+                                                                                                        ? "Hoạt động"
+                                                                                                        : "Đã khóa" %>
+                                                                                                </a>
                                                                                         </td>
                                                                                         <td>
                                                                                             <div
@@ -584,6 +587,28 @@
                                             }
 
                                             function submitUserForm() {
+                                                const action = document.getElementById('formAction').value;
+                                                const pwdInput = document.getElementById('userPwd');
+
+                                                // Khi thêm mới: bắt buộc phải nhập mật khẩu
+                                                if (action === 'add') {
+                                                    if (!pwdInput.value || pwdInput.value.trim() === '') {
+                                                        pwdInput.style.borderColor = '#e74c3c';
+                                                        pwdInput.style.boxShadow = '0 0 0 3px rgba(231,76,60,0.15)';
+                                                        pwdInput.placeholder = '⚠ Mật khẩu là bắt buộc!';
+                                                        pwdInput.focus();
+                                                        return;
+                                                    }
+                                                    if (pwdInput.value.length < 6) {
+                                                        pwdInput.style.borderColor = '#e74c3c';
+                                                        pwdInput.style.boxShadow = '0 0 0 3px rgba(231,76,60,0.15)';
+                                                        pwdInput.focus();
+                                                        return;
+                                                    }
+                                                    pwdInput.style.borderColor = '';
+                                                    pwdInput.style.boxShadow = '';
+                                                }
+
                                                 const phone = document.getElementById('userPhone').value.trim();
                                                 const phoneErr = document.getElementById('phoneError');
                                                 if (phone !== '' && !/^[0-9]{10}$/.test(phone)) {

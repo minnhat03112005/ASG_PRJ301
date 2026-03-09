@@ -83,7 +83,9 @@ public class UserDAO {
 
     public List<User> findByRoleCode(String roleCode) throws SQLException {
         String sql = "SELECT u.id, u.username, u.password, u.full_name, u.phone, u.email, u.role_id, u.is_active, u.created_at " +
-                     "FROM Users u INNER JOIN Roles r ON u.role_id = r.id WHERE r.code = ? AND u.is_active = 1 ORDER BY u.full_name";
+                     "FROM Users u INNER JOIN Roles r ON u.role_id = r.id " +
+                     "WHERE r.code = ? AND u.is_active = 1 " +
+                     "AND u.username NOT LIKE '%_deleted_%' ORDER BY u.full_name";
         List<User> list = new ArrayList<>();
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -213,6 +215,20 @@ public class UserDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, phone);
             if (excludeId > 0) ps.setInt(2, excludeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    /**
+     * Kiem tra username da ton tai chua (bao gom ca user da xoa mem).
+     */
+    public boolean existsByUsername(String username) throws SQLException {
+        String sql = "SELECT 1 FROM Users WHERE username = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, username);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
             }
