@@ -60,11 +60,18 @@ public class UserServlet extends HttpServlet {
         String username = request.getParameter("username");
         String password = request.getParameter("password");
         String fullName = request.getParameter("fullName");
-        String phone = request.getParameter("phone");
-        String email = request.getParameter("email");
+        String phone    = request.getParameter("phone");
+        String email    = request.getParameter("email");
         String roleIdStr = request.getParameter("roleId");
-        if (username == null || username.trim().isEmpty() || password == null || fullName == null || roleIdStr == null) {
+
+        // --- Kiểm tra trường bắt buộc cơ bản ---
+        if (username == null || username.trim().isEmpty() || fullName == null || roleIdStr == null) {
             request.setAttribute("error", "Thiếu thông tin bắt buộc.");
+            doGet(request, response);
+            return;
+        }
+        if (password == null || password.trim().isEmpty()) {
+            request.setAttribute("error", "Mật khẩu là bắt buộc khi tạo tài khoản mới.");
             doGet(request, response);
             return;
         }
@@ -83,12 +90,24 @@ public class UserServlet extends HttpServlet {
             doGet(request, response);
             return;
         }
+
         try {
-            if (userDAO.existsByPhone(phone.trim(), 0)) {
-                request.setAttribute("error", "Số điện thoại đã được sử dụng bởi người dùng khác.");
+            // --- Kiểm tra trùng username VÀ phone cùng lúc, gom tất cả lỗi ---
+            boolean dupUsername = userDAO.existsByUsername(username.trim());
+            boolean dupPhone    = userDAO.existsByPhone(phone.trim(), 0);
+
+            if (dupUsername || dupPhone) {
+                StringBuilder errMsg = new StringBuilder();
+                if (dupUsername) errMsg.append("Tên đăng nhập \"").append(username.trim()).append("\" đã tồn tại.");
+                if (dupPhone) {
+                    if (errMsg.length() > 0) errMsg.append(" | ");
+                    errMsg.append("Số điện thoại đã được sử dụng bởi người dùng khác.");
+                }
+                request.setAttribute("error", errMsg.toString());
                 doGet(request, response);
                 return;
             }
+
             int roleId = Integer.parseInt(roleIdStr);
             Role role = roleDAO.findById(roleId);
             if (role == null) {
@@ -100,26 +119,18 @@ public class UserServlet extends HttpServlet {
             u.setUsername(username.trim());
             u.setPassword(password);
             u.setFullName(fullName.trim());
-            u.setPhone(phone != null ? phone.trim() : null);
+            u.setPhone(phone.trim());
             u.setEmail(email != null ? email.trim() : null);
             u.setRole(role);
             u.setActive(true);
             if (userDAO.insert(u)) {
                 response.sendRedirect(request.getContextPath() + "/admin/users?msg=added");
             } else {
-                request.setAttribute("error", "Không thể thêm (có thể trùng username).");
+                request.setAttribute("error", "Không thể thêm tài khoản. Vui lòng thử lại.");
                 doGet(request, response);
             }
         } catch (SQLException | NumberFormatException e) {
-            String errMsg = "Lỗi: " + e.getMessage();
-            if (e instanceof SQLException) {
-                SQLException se = (SQLException) e;
-                // SQL Server: 2627 = unique constraint violation
-                if (se.getErrorCode() == 2627 || (se.getMessage() != null && (se.getMessage().contains("UNIQUE") || se.getMessage().contains("duplicate")))) {
-                    errMsg = "Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác.";
-                }
-            }
-            request.setAttribute("error", errMsg);
+            request.setAttribute("error", "Lỗi hệ thống: " + e.getMessage());
             doGet(request, response);
         }
     }

@@ -185,7 +185,6 @@
                             <jsp:include page="/WEB-INF/jsp/common/sidebar.jsp" />
 
                             <div class="main-content">
-
                                 <div class="header-bar">
                                     <h2>Bảng điều khiển quản trị</h2>
                                     <div>
@@ -233,56 +232,62 @@
                                 <div class="data-section">
                                     <div class="panel">
                                         <h3>Người dùng mới nhất</h3>
-                                        <table width="100%" border="0" cellspacing="0" cellpadding="10"
-                                            style="text-align: left;">
-                                            <tr style="background: #f8f9fa;">
-                                                <th>Username</th>
-                                                <th>Họ tên</th>
-                                                <th>Vai trò</th>
-                                                <th>Trạng thái</th>
-                                            </tr>
-                                            <% if (recentUsers !=null && !recentUsers.isEmpty()) { for (User u :
-                                                recentUsers) { String roleCode=(u.getRole() !=null) ?
-                                                u.getRole().getCode() : "" ; String roleCss="ADMIN" .equals(roleCode)
-                                                ? "role-admin" : "role-resident" ; %>
+                                        <table>
+                                            <thead>
                                                 <tr>
-                                                    <td>
-                                                        <%= u.getUsername() %>
-                                                    </td>
-                                                    <td>
-                                                        <%= u.getFullName() %>
-                                                    </td>
-                                                    <td>
-                                                        <span class="role-tag <%= roleCss %>">
-                                                            <%= (u.getRole() !=null) ? u.getRole().getName() : "N/A" %>
-                                                        </span>
-                                                    </td>
-                                                    <td>
-                                                        <% if (u.isActive()) { %>
-                                                            <span style="color: #27ae60; font-weight: 500;">
-                                                                <i class="fas fa-check-circle"
-                                                                    style="font-size: 0.85rem; margin-right: 4px;"></i>
-                                                                Hoạt động
-                                                            </span>
-                                                            <% } else { %>
-                                                                <span style="color: #e74c3c; font-weight: 500;">
-                                                                    <i class="fas fa-times-circle"
-                                                                        style="font-size: 0.85rem; margin-right: 4px;"></i>
-                                                                    Vô hiệu hóa
-                                                                </span>
-                                                                <% } %>
-                                                    </td>
+                                                    <th>Username</th>
+                                                    <th>Họ tên</th>
+                                                    <th>Vai trò</th>
+                                                    <th>Trạng thái</th>
                                                 </tr>
-                                                <% } } else { %>
+                                            </thead>
+                                            <tbody>
+                                                <% if (recentUsers !=null && !recentUsers.isEmpty()) { for (User u :
+                                                    recentUsers) { String roleCode=(u.getRole() !=null) ?
+                                                    u.getRole().getCode() : "" ; String roleClass="ADMIN"
+                                                    .equals(roleCode) ? "role-admin" : ("STAFF".equals(roleCode)
+                                                    ? "role-staff" : "role-resident" ); %>
                                                     <tr>
-                                                        <td colspan="4"
-                                                            style="text-align: center; color: #999; padding: 20px;">
-                                                            Chưa có dữ liệu người dùng trong hệ thống.
+                                                        <td>
+                                                            <%= u.getUsername() %>
+                                                        </td>
+                                                        <td>
+                                                            <%= u.getFullName() %>
+                                                        </td>
+                                                        <td>
+                                                            <span class="role-tag <%= roleClass %>">
+                                                                <%= (u.getRole() !=null) ? u.getRole().getName() : "N/A"
+                                                                    %>
+                                                            </span>
+                                                        </td>
+                                                        <td>
+                                                            <% if (u.isActive()) { %>
+                                                                <span style="color: #27ae60; font-weight: 500;">
+                                                                    <i class="fas fa-check-circle"
+                                                                        style="font-size: 0.85rem; margin-right: 4px;"></i>
+                                                                    Hoạt động
+                                                                </span>
+                                                                <% } else { %>
+                                                                    <span style="color: #e74c3c; font-weight: 500;">
+                                                                        <i class="fas fa-times-circle"
+                                                                            style="font-size: 0.85rem; margin-right: 4px;"></i>
+                                                                        Vô hiệu hóa
+                                                                    </span>
+                                                                    <% } %>
                                                         </td>
                                                     </tr>
-                                                    <% } %>
+                                                    <% } } else { %>
+                                                        <tr>
+                                                            <td colspan="4"
+                                                                style="text-align: center; color: #999; padding: 20px;">
+                                                                Chưa có dữ liệu người dùng trong hệ thống.
+                                                            </td>
+                                                        </tr>
+                                                        <% } %>
+                                            </tbody>
                                         </table>
                                     </div>
+
                                     <div class="panel">
                                         <h3>Thao tác nhanh</h3>
                                         <a href="<%= ctx %>/admin/users" class="btn-action"
