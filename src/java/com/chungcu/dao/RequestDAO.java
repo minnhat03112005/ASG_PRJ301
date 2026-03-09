@@ -42,28 +42,24 @@ public class RequestDAO {
     }
 
     public List<Request> findAll() throws SQLException {
-        String sql = "SELECT id, apartment_id, created_by_user_id, request_type_id, title, description, move_slot_id, planned_date, status, assigned_staff_id, approved_by_id, approved_at, created_at, updated_at FROM Requests ORDER BY created_at DESC";
+        String sql = "SELECT r.id, r.apartment_id, r.created_by_user_id, r.request_type_id, r.title, r.description, r.move_slot_id, r.planned_date, r.status, r.assigned_staff_id, r.approved_by_id, r.approved_at, r.created_at, r.updated_at, a.number AS apt_number, a.floor AS apt_floor, a.block_id AS apt_block_id FROM Requests r LEFT JOIN Apartments a ON a.id = r.apartment_id ORDER BY r.created_at DESC";
         List<Request> list = new ArrayList<>();
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                list.add(mapRow(rs));
-            }
+            while (rs.next()) list.add(mapRowJoin(rs));
         }
         return list;
     }
 
     public List<Request> findByApartmentId(int apartmentId) throws SQLException {
-        String sql = "SELECT id, apartment_id, created_by_user_id, request_type_id, title, description, move_slot_id, planned_date, status, assigned_staff_id, approved_by_id, approved_at, created_at, updated_at FROM Requests WHERE apartment_id = ? ORDER BY created_at DESC";
+        String sql = "SELECT r.id, r.apartment_id, r.created_by_user_id, r.request_type_id, r.title, r.description, r.move_slot_id, r.planned_date, r.status, r.assigned_staff_id, r.approved_by_id, r.approved_at, r.created_at, r.updated_at, a.number AS apt_number, a.floor AS apt_floor, a.block_id AS apt_block_id FROM Requests r LEFT JOIN Apartments a ON a.id = r.apartment_id WHERE r.apartment_id = ? ORDER BY r.created_at DESC";
         List<Request> list = new ArrayList<>();
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, apartmentId);
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(mapRow(rs));
-                }
+                while (rs.next()) list.add(mapRowJoin(rs));
             }
         }
         return list;
@@ -160,6 +156,42 @@ public class RequestDAO {
         }
     }
 
+    /** Dung khi da JOIN Apartments - lay so phong tu cot apt_number (khong goi apartmentDAO) */
+    private Request mapRowJoin(ResultSet rs) throws SQLException {
+        Request r = new Request();
+        r.setId(rs.getInt("id"));
+        // Tao Apartment chi voi thong tin can thiet lay tu JOIN
+        com.chungcu.model.Apartment apt = new com.chungcu.model.Apartment();
+        apt.setId(rs.getInt("apartment_id"));
+        apt.setNumber(rs.getString("apt_number"));
+        apt.setFloor(rs.getInt("apt_floor"));
+        com.chungcu.model.Block blk = new com.chungcu.model.Block();
+        blk.setId(rs.getInt("apt_block_id"));
+        apt.setBlock(blk);
+        r.setApartment(apt);
+        r.setCreatedBy(userDAO.findById(rs.getInt("created_by_user_id")));
+        r.setRequestType(requestTypeDAO.findById(rs.getInt("request_type_id")));
+        r.setTitle(rs.getString("title"));
+        r.setDescription(rs.getString("description"));
+        int moveSlotId = rs.getInt("move_slot_id");
+        if (!rs.wasNull()) r.setMoveSlot(moveTimeSlotDAO.findById(moveSlotId));
+        java.sql.Date d = rs.getDate("planned_date");
+        r.setPlannedDate(d != null ? new java.util.Date(d.getTime()) : null);
+        r.setStatus(rs.getString("status"));
+        int staffId = rs.getInt("assigned_staff_id");
+        if (!rs.wasNull()) r.setAssignedStaff(userDAO.findById(staffId));
+        int approvedId = rs.getInt("approved_by_id");
+        if (!rs.wasNull()) r.setApprovedBy(userDAO.findById(approvedId));
+        Timestamp ts = rs.getTimestamp("approved_at");
+        r.setApprovedAt(ts != null ? new java.util.Date(ts.getTime()) : null);
+        ts = rs.getTimestamp("created_at");
+        r.setCreatedAt(ts != null ? new java.util.Date(ts.getTime()) : null);
+        ts = rs.getTimestamp("updated_at");
+        r.setUpdatedAt(ts != null ? new java.util.Date(ts.getTime()) : null);
+        return r;
+    }
+
+    /** Giu lai de tuong thich nguoc cho findById() va cac method khac */
     private Request mapRow(ResultSet rs) throws SQLException {
         Request r = new Request();
         r.setId(rs.getInt("id"));

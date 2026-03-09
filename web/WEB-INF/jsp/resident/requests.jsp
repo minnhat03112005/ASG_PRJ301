@@ -1,4 +1,4 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+﻿<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List" %>
 <%@ page import="java.text.SimpleDateFormat" %>
 <%@ page import="com.chungcu.model.Apartment" %>
@@ -19,7 +19,7 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Yêu cầu - Căn hộ</title>
+    <title>Yeu cau - Can ho</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: #ecf0f1; }
         .nav { background: #2980b9; color: white; padding: 10px 20px; }
@@ -41,125 +41,83 @@
 <body>
     <jsp:include page="../common/header.jsp"/>
     <div class="nav">
-        <a href="<%= ctx %>/resident/bills">Phí dịch vụ</a>
-        <a href="<%= ctx %>/resident/requests">Yêu cầu</a>
-        <a href="<%= ctx %>/resident/apartments">Căn hộ &amp; thành viên</a>
+        <a href="<%= ctx %>/resident/bills">Phi dich vu</a>
+        <a href="<%= ctx %>/resident/requests">Yeu cau</a>
+        <a href="<%= ctx %>/resident/apartments">Can ho &amp; thanh vien</a>
     </div>
     <div class="container">
-        <% if ("added".equals(msg)) { %>
-            <div class="msg">Đã gửi yêu cầu.</div>
-        <% } %>
-        <% if (error != null && !error.isEmpty()) { %>
-            <div class="error"><%= error %></div>
-        <% } %>
-
+        <% if ("added".equals(msg)) { %><div class="msg">Da gui yeu cau thanh cong.</div><% } %>
+        <% if (error != null && !error.isEmpty()) { %><div class="error"><%= error %></div><% } %>
         <div class="card">
-            <h2>Đăng ký yêu cầu</h2>
-            <p>Đăng ký sửa chữa, gửi xe, chuyển đồ vào/ra (theo khung giờ quy định).</p>
+            <h2>Dang ky yeu cau</h2>
             <form method="post" action="<%= ctx %>/resident/requests">
                 <input type="hidden" name="action" value="add">
                 <div class="form-group">
-                    <label>Căn hộ *</label>
+                    <label>Can ho *</label>
+                    <% boolean singleApt = (apartments != null && apartments.size() == 1); if (singleApt) { Apartment onlyApt = apartments.get(0); %>
+                    <input type="text" value="<%= onlyApt.getDisplayName() %>" readonly style="background:#f5f5f5;color:#555;cursor:not-allowed;">
+                    <input type="hidden" name="apartmentId" value="<%= onlyApt.getId() %>">
+                    <% } else { %>
                     <select name="apartmentId" required>
-                        <option value="">-- Chọn căn hộ --</option>
-                        <%
-                            if (apartments != null) {
-                                for (Apartment a : apartments) {
-                        %>
-                            <option value="<%= a.getId() %>"><%= a.getDisplayName() %></option>
-                        <%
-                                }
-                            }
-                        %>
+                        <option value="">-- Chon can ho --</option>
+                        <% boolean first = true; if (apartments != null) { for (Apartment a : apartments) { %>
+                        <option value="<%= a.getId() %>" <%= first ? "selected" : "" %>><%= a.getDisplayName() %></option>
+                        <% first = false; } } %>
                     </select>
+                    <% } %>
                 </div>
                 <div class="form-group">
-                    <label>Loại yêu cầu *</label>
+                    <label>Loai yeu cau *</label>
                     <select name="requestTypeId" required>
-                        <option value="">-- Chọn loại --</option>
-                        <%
-                            if (requestTypes != null) {
-                                for (RequestType t : requestTypes) {
-                        %>
-                            <option value="<%= t.getId() %>"><%= t.getName() %></option>
-                        <%
-                                }
-                            }
-                        %>
+                        <option value="">-- Chon loai --</option>
+                        <% if (requestTypes != null) { for (RequestType t : requestTypes) { %>
+                        <option value="<%= t.getId() %>"><%= t.getName() %></option>
+                        <% } } %>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Tiêu đề *</label>
-                    <input type="text" name="title" required placeholder="VD: Sửa chữa điều hòa phòng khách">
+                    <label>Tieu de *</label>
+                    <input type="text" name="title" required placeholder="VD: Sua chua dieu hoa">
                 </div>
                 <div class="form-group">
-                    <label>Mô tả</label>
-                    <textarea name="description" placeholder="Chi tiết (tùy chọn)"></textarea>
+                    <label>Mo ta</label>
+                    <textarea name="description" placeholder="Chi tiet (tuy chon)"></textarea>
                 </div>
                 <div class="form-group">
-                    <label>Khung giờ chuyển đồ (nếu là chuyển đồ vào/ra)</label>
+                    <label>Khung gio chuyen do (neu la chuyen do vao/ra)</label>
                     <select name="moveSlotId">
-                        <option value="">-- Không áp dụng --</option>
-                        <%
-                            if (moveSlots != null) {
-                                for (MoveTimeSlot s : moveSlots) {
-                        %>
-                            <option value="<%= s.getId() %>"><%= s.getSlotName() %></option>
-                        <%
-                                }
-                            }
-                        %>
+                        <option value="">-- Khong ap dung --</option>
+                        <% if (moveSlots != null) { for (MoveTimeSlot s : moveSlots) { %>
+                        <option value="<%= s.getId() %>"><%= s.getSlotName() %></option>
+                        <% } } %>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>Ngày dự kiến (yyyy-MM-dd)</label>
+                    <label>Ngay du kien</label>
                     <input type="date" name="plannedDate">
                 </div>
-                <button type="submit" class="btn btn-primary">Gửi yêu cầu</button>
+                <button type="submit" class="btn btn-primary">Gui yeu cau</button>
             </form>
         </div>
-
         <div class="card">
-            <h2>Danh sách yêu cầu của tôi</h2>
+            <h2>Danh sach yeu cau cua toi</h2>
             <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Căn hộ</th>
-                        <th>Loại</th>
-                        <th>Tiêu đề</th>
-                        <th>Trạng thái</th>
-                        <th>Ngày tạo</th>
-                        <th></th>
-                    </tr>
-                </thead>
+                <thead><tr><th>ID</th><th>Can ho</th><th>Loai</th><th>Tieu de</th><th>Trang thai</th><th>Ngay tao</th><th></th></tr></thead>
                 <tbody>
-                <%
-                    if (requests != null) {
-                        for (Request r : requests) {
-                %>
-                        <tr>
-                            <td><%= r.getId() %></td>
-                            <td><%= r.getApartment() != null ? r.getApartment().getDisplayName() : "" %></td>
-                            <td><%= r.getRequestType() != null ? r.getRequestType().getName() : "" %></td>
-                            <td><%= r.getTitle() %></td>
-                            <td><%= r.getStatus() %></td>
-                            <td><%= r.getCreatedAt() != null ? df.format(r.getCreatedAt()) : "" %></td>
-                            <td><a href="<%= ctx %>/resident/request-detail?id=<%= r.getId() %>" class="btn btn-primary">Chi tiết</a></td>
-                        </tr>
-                <%
-                        }
-                    }
-                %>
+                <% if (requests != null) { for (Request r : requests) { %>
+                <tr>
+                    <td><%= r.getId() %></td>
+                    <td><%= r.getApartment() != null ? r.getApartment().getDisplayName() : "" %></td>
+                    <td><%= r.getRequestType() != null ? r.getRequestType().getName() : "" %></td>
+                    <td><%= r.getTitle() %></td>
+                    <td><%= r.getStatus() %></td>
+                    <td><%= r.getCreatedAt() != null ? df.format(r.getCreatedAt()) : "" %></td>
+                    <td><a href="<%= ctx %>/resident/request-detail?id=<%= r.getId() %>" class="btn btn-primary">Chi tiet</a></td>
+                </tr>
+                <% } } %>
                 </tbody>
             </table>
-            <%
-                if (requests == null || requests.isEmpty()) {
-            %>
-                <p style="color:#7f8c8d;">Chưa có yêu cầu nào.</p>
-            <%
-                }
-            %>
+            <% if (requests == null || requests.isEmpty()) { %><p style="color:#7f8c8d;">Chua co yeu cau nao.</p><% } %>
         </div>
     </div>
 </body>
