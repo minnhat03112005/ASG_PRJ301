@@ -14,6 +14,17 @@ public class RequestDAO {
     private final MoveTimeSlotDAO moveTimeSlotDAO = new MoveTimeSlotDAO();
     private final RequestProgressDAO progressDAO = new RequestProgressDAO();
 
+    /** Dem yeu cau chua xu ly: loai tru 'Hoàn thành', 'Từ chối', 'Đã giao' */
+    public int countPending() throws SQLException {
+        String sql = "SELECT COUNT(*) FROM Requests WHERE status NOT LIKE N'Hoàn thành' AND status NOT LIKE N'Từ chối' AND status NOT LIKE N'Đã giao'";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) return rs.getInt(1);
+        }
+        return 0;
+    }
+
     public Request findById(int id) throws SQLException {
         String sql = "SELECT id, apartment_id, created_by_user_id, request_type_id, title, description, move_slot_id, planned_date, status, assigned_staff_id, approved_by_id, approved_at, created_at, updated_at FROM Requests WHERE id = ?";
         try (Connection conn = DBUtil.getConnection();

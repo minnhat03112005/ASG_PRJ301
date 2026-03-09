@@ -59,6 +59,25 @@ public class ResidentDAO {
         }
     }
 
+    /**
+     * Kiem tra SĐT da ton tai chua trong bang Residents.
+     * excludeId: truyen 0 khi them moi, truyen id cu dan hien tai khi sua.
+     */
+    public boolean existsByPhone(String phone, int excludeId) throws SQLException {
+        if (phone == null || phone.trim().isEmpty()) return false;
+        String sql = excludeId > 0
+            ? "SELECT 1 FROM Residents WHERE phone = ? AND id <> ?"
+            : "SELECT 1 FROM Residents WHERE phone = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, phone.trim());
+            if (excludeId > 0) ps.setInt(2, excludeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
     public boolean delete(int id) throws SQLException {
         String sql = "DELETE FROM Residents WHERE id = ?";
         try (Connection conn = DBUtil.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {

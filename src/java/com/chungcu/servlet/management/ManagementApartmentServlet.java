@@ -1,83 +1,114 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
- */
-
 package com.chungcu.servlet.management;
 
-import java.io.IOException;
-import java.io.PrintWriter;
+import com.chungcu.dao.ApartmentDAO;
+import com.chungcu.dao.UserDAO;
+import com.chungcu.model.Apartment;
+import com.chungcu.model.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.sql.SQLException;
+import java.util.List;
 
-/**
- *
- * @author admin
- */
-@WebServlet(name="ManagementApartmentServlet", urlPatterns={"/management/apartments"})
+@WebServlet(name = "ManagementApartmentServlet", urlPatterns = {"/management/apartments"})
 public class ManagementApartmentServlet extends HttpServlet {
-   
-    /** 
-     * Processes requests for both HTTP <code>GET</code> and <code>POST</code> methods.
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
-    protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-    throws ServletException, IOException {
-        response.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = response.getWriter()) {
-            /* TODO output your page here. You may use following sample code. */
-            out.println("<!DOCTYPE html>");
-            out.println("<html>");
-            out.println("<head>");
-            out.println("<title>Servlet ManagementApartmentServlet</title>");  
-            out.println("</head>");
-            out.println("<body>");
-            out.println("<h1>Servlet ManagementApartmentServlet at " + request.getContextPath () + "</h1>");
-            out.println("</body>");
-            out.println("</html>");
-        }
-    } 
 
-    // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
-    /** 
-     * Handles the HTTP <code>GET</code> method.
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
+    private final ApartmentDAO apartmentDAO = new ApartmentDAO();
+    private final UserDAO      userDAO      = new UserDAO();
+
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
-    throws ServletException, IOException {
-        processRequest(request, response);
-    } 
-
-    /** 
-     * Handles the HTTP <code>POST</code> method.
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
-    @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response)
-    throws ServletException, IOException {
-        processRequest(request, response);
+            throws ServletException, IOException {
+        try {
+            List<Apartment> apartments = apartmentDAO.findAll();
+            // Chi lay chu can ho (OWNER) va dai dien thue (TENANT_REP)
+            List<User> owners  = userDAO.findByRoleCode("OWNER");
+            List<User> tenants = userDAO.findByRoleCode("TENANT_REP");
+            request.setAttribute("apartments", apartments);
+            request.setAttribute("owners",     owners);
+            request.setAttribute("tenants",    tenants);
+        } catch (SQLException e) {
+            request.setAttribute("error", "Loi tai du lieu: " + e.getMessage());
+        }
+        request.getRequestDispatcher("/WEB-INF/jsp/management/apartments.jsp").forward(request, response);
     }
 
-    /** 
-     * Returns a short description of the servlet.
-     * @return a String containing servlet description
-     */
     @Override
-    public String getServletInfo() {
-        return "Short description";
-    }// </editor-fold>
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        String action = request.getParameter("action");
+        String ctx    = request.getContextPath();
 
+        try {
+            if ("add".equals(action)) {
+                String     number   = request.getParameter("roomNumber");
+                BigDecimal area     = parseDec(request.getParameter("area"));
+                Integer    ownerId  = parseId(request.getParameter("ownerId"));
+                Integer    tenantId = parseId(request.getParameter("tenantId"));
+
+                if (number == null || number.trim().isEmpty()) {
+                    request.setAttribute("error", "Số phòng không được để trống.");
+                    doGet(request, response);
+                    return;
+                }
+                // Kiem tra trung so phong
+                if (apartmentDAO.existsByNumber(number.trim())) {
+                    request.setAttribute("error", "Số phòng \"" + number.trim() + "\" đã tồn tại trong hệ thống!");
+                    doGet(request, response);
+                    return;
+                }
+                apartmentDAO.insertDirect(number.trim(), area, ownerId, tenantId);
+                request.setAttribute("msg", "Thêm căn hộ <strong>" + number.trim() + "</strong> thành công!");
+                doGet(request, response);
+
+            } else if ("edit".equals(action)) {
+                int        id       = Integer.parseInt(request.getParameter("id").trim());
+                String     number   = request.getParameter("roomNumber");
+                BigDecimal area     = parseDec(request.getParameter("area"));
+                Integer    ownerId  = parseId(request.getParameter("ownerId"));
+                Integer    tenantId = parseId(request.getParameter("tenantId"));
+
+                // Kiem tra trung so phong (loai tru chinh can ho dang sua)
+                if (number != null && !number.trim().isEmpty() && apartmentDAO.existsByNumberExcludeId(number.trim(), id)) {
+                    request.setAttribute("error", "Số phòng \"" + number.trim() + "\" đã được sử dụng bởi căn hộ khác!");
+                    doGet(request, response);
+                    return;
+                }
+                apartmentDAO.updateDirect(id, number != null ? number.trim() : "", area, ownerId, tenantId);
+                request.setAttribute("msg", "Đã cập nhật căn hộ <strong>" + (number != null ? number.trim() : "") + "</strong> thành công!");
+                doGet(request, response);
+
+            } else if ("delete".equals(action)) {
+                int id = Integer.parseInt(request.getParameter("id").trim());
+                apartmentDAO.delete(id);
+                request.setAttribute("msg", "Xóa căn hộ thành công!");
+                doGet(request, response);
+
+            } else {
+                response.sendRedirect(ctx + "/management/apartments");
+            }
+
+        } catch (NumberFormatException e) {
+            request.setAttribute("error", "Dữ liệu không hợp lệ.");
+            doGet(request, response);
+        } catch (SQLException e) {
+            request.setAttribute("error", "Lỗi cơ sở dữ liệu: " + e.getMessage());
+            doGet(request, response);
+        }
+    }
+
+    private static Integer parseId(String s) {
+        if (s == null || s.trim().isEmpty()) return null;
+        try { int v = Integer.parseInt(s.trim()); return v > 0 ? v : null; } catch (NumberFormatException e) { return null; }
+    }
+
+    private static BigDecimal parseDec(String s) {
+        if (s == null || s.trim().isEmpty()) return BigDecimal.ZERO;
+        try { return new BigDecimal(s.trim()); } catch (NumberFormatException e) { return BigDecimal.ZERO; }
+    }
 }

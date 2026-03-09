@@ -1,6 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<!DOCTYPE html>
-<html>
+    <!DOCTYPE html>
+    <html>
+
     <head>
         <meta charset="UTF-8">
         <title>Đăng nhập - Quản lý chung cư</title>
@@ -44,7 +45,7 @@
                 backdrop-filter: blur(10px);
                 -webkit-backdrop-filter: blur(10px);
 
-                box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
                 color: white;
                 text-align: center;
             }
@@ -111,50 +112,85 @@
                 font-size: 0.8rem;
                 opacity: 0.9;
             }
+
+            .success {
+                background: rgba(39, 174, 96, 0.9);
+                padding: 10px;
+                border-radius: 6px;
+                margin-bottom: 15px;
+                font-size: 0.9rem;
+            }
+
+            .links {
+                margin-top: 18px;
+                font-size: 0.85rem;
+                display: flex;
+                justify-content: space-between;
+                opacity: 0.9;
+            }
+
+            .links a {
+                color: #f5cba7;
+                text-decoration: none;
+            }
+
+            .links a:hover {
+                text-decoration: underline;
+            }
         </style>
     </head>
 
     <body>
 
-        <%
-            String errorMsg = (String) request.getAttribute("error");
-            String redirectParam = request.getParameter("redirect");
-            String usernameParam = request.getParameter("username");
-        %>
+        <% String errorMsg=(String) request.getAttribute("error"); String
+            redirectParam=request.getParameter("redirect"); String usernameParam=request.getParameter("username");
+            String msgParam=request.getParameter("msg"); %>
 
-        <div class="overlay"></div>
+            <div class="overlay"></div>
 
-        <div class="login-container">
-            <h1>Đăng nhập hệ thống</h1>
+            <div class="login-container">
+                <h1>Đăng nhập hệ thống</h1>
 
-            <% if (errorMsg != null && !errorMsg.isEmpty()) { %>
-            <div class="error"><%= errorMsg %></div>
-            <% } %>
+                <% if ("registered".equals(msgParam)) { %>
+                    <div class="success">✅ Đăng ký thành công! Vui lòng đăng nhập.</div>
+                    <% } %>
 
-            <form method="post" action="<%= request.getContextPath() %>/login">
-                <input type="hidden" name="redirect"
-                       value='<%= redirectParam != null ? redirectParam : "" %>'>
+                        <% if (errorMsg !=null && !errorMsg.isEmpty()) { %>
+                            <div class="error">
+                                <%= errorMsg %>
+                            </div>
+                            <% } %>
 
-                <div class="field">
-                    <label>Tên đăng nhập</label>
-                    <input type="text" name="username"
-                           value='<%= usernameParam != null ? usernameParam : "" %>'
-                           required autofocus>
-                </div>
+                                <form method="post" action="<%= request.getContextPath() %>/login">
+                                    <input type="hidden" name="redirect"
+                                        value='<%= redirectParam != null ? redirectParam : "" %>'>
 
-                <div class="field">
-                    <label>Mật khẩu</label>
-                    <input type="password" name="password" required>
-                </div>
+                                    <div class="field">
+                                        <label>Tên đăng nhập</label>
+                                        <input type="text" name="username"
+                                            value='<%= usernameParam != null ? usernameParam : "" %>' required
+                                            autofocus>
+                                    </div>
 
-                <button type="submit" class="btn">Đăng nhập</button>
-            </form>
+                                    <div class="field">
+                                        <label>Mật khẩu</label>
+                                        <input type="password" name="password" required>
+                                    </div>
 
-            <div class="note">
-                Tài khoản mẫu: admin/123456, ql1/123456,  
-                nhanvien1/123456, chucanho1/123456, thue1/123456
+                                    <button type="submit" class="btn">Đăng nhập</button>
+                                </form>
+
+                                <div class="links">
+                                    <a href="<%= request.getContextPath() %>/forgot-password">Quên mật khẩu?</a>
+                                    <a href="<%= request.getContextPath() %>/register">Đăng ký tài khoản</a>
+                                </div>
+
+                                <div class="note">
+                                    Tài khoản mẫu: admin/123456, ql1/123456,<br>
+                                    nhanvien1/123456, chucanho1/123456, thue1/123456
+                                </div>
             </div>
-        </div>
 
     </body>
-</html>
+
+    </html>

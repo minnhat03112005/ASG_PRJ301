@@ -42,4 +42,34 @@ public class BlockDAO {
         b.setName(rs.getString("name"));
         return b;
     }
+
+    public boolean insert(Block b) throws SQLException {
+        String sql = "INSERT INTO Blocks (code, name) VALUES (?, ?)";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, b.getCode());
+            ps.setString(2, b.getName());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean update(Block b) throws SQLException {
+        String sql = "UPDATE Blocks SET code=?, name=? WHERE id=?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, b.getCode());
+            ps.setString(2, b.getName());
+            ps.setInt(3, b.getId());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean delete(int id) throws SQLException {
+        String sql = "DELETE FROM Blocks WHERE id=?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            return ps.executeUpdate() > 0;
+        }
+    }
 }

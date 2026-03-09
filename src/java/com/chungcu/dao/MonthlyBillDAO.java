@@ -1,6 +1,7 @@
 package com.chungcu.dao;
 
 import com.chungcu.model.Apartment;
+import com.chungcu.model.Block;
 import com.chungcu.model.MonthlyBill;
 import com.chungcu.util.DBUtil;
 import java.math.BigDecimal;
@@ -13,63 +14,102 @@ import java.util.List;
 
 public class MonthlyBillDAO {
 
-    private final ApartmentDAO apartmentDAO = new ApartmentDAO();
+    private static final String SELECT_ALL =
+        "SELECT b.id, b.apartment_id, b.month, b.year, " +
+        "       b.service_fee, b.water_fee, b.parking_fee, b.total, b.status, b.created_at, " +
+        "       a.number AS apt_number, a.floor, a.area " +
+        "FROM MonthlyBills b " +
+        "LEFT JOIN Apartments a ON a.id = b.apartment_id ";
 
-    public MonthlyBill findById(int id) throws SQLException {
-        String sql = "SELECT id, apartment_id, month, year, service_fee, water_fee, parking_fee, total, status, created_at FROM MonthlyBills WHERE id = ?";
+    /** Lay tat ca hoa don - dung 1 JOIN query, khong goi DAO long nhau */
+    public List<MonthlyBill> findAll() throws SQLException {
+        String sql = SELECT_ALL + "ORDER BY b.year DESC, b.month DESC, b.apartment_id";
+        List<MonthlyBill> list = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) list.add(mapRow(rs));
+        }
+        return list;
+    }
+
+    /** Kiem tra hoa don da ton tai cho phong nay trong thang/nam chua */
+    public boolean existsBill(int apartmentId, int month, int year) throws SQLException {
+        String sql = "SELECT 1 FROM MonthlyBills WHERE apartment_id=? AND month=? AND year=?";
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, id);
+            ps.setInt(1, apartmentId);
+            ps.setInt(2, month);
+            ps.setInt(3, year);
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? mapRow(rs) : null;
+                return rs.next();
             }
         }
     }
 
+    /** Lay hoa don theo phong - 1 query duy nhat */
     public List<MonthlyBill> findByApartmentId(int apartmentId) throws SQLException {
-        String sql = "SELECT id, apartment_id, month, year, service_fee, water_fee, parking_fee, total, status, created_at FROM MonthlyBills WHERE apartment_id = ? ORDER BY year DESC, month DESC";
+        String sql = SELECT_ALL + "WHERE b.apartment_id = ? ORDER BY b.year DESC, b.month DESC";
         List<MonthlyBill> list = new ArrayList<>();
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, apartmentId);
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(mapRow(rs));
-                }
+                while (rs.next()) list.add(mapRow(rs));
             }
         }
         return list;
     }
 
-    public List<MonthlyBill> findAll() throws SQLException {
-        String sql = "SELECT id, apartment_id, month, year, service_fee, water_fee, parking_fee, total, status, created_at FROM MonthlyBills ORDER BY year DESC, month DESC, apartment_id";
-        List<MonthlyBill> list = new ArrayList<>();
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                list.add(mapRow(rs));
-            }
-        }
-        return list;
-    }
-
-    public boolean insert(MonthlyBill b) throws SQLException {
-        String sql = "INSERT INTO MonthlyBills (apartment_id, month, year, service_fee, water_fee, parking_fee, total, status) VALUES (?,?,?,?,?,?,?,?)";
+    /**
+     * Them hoa don truc tiep bang apartmentId - KHONG can goi ApartmentDAO.
+     * Day la cach nhanh nhat, tranh N+1 queries.
+     */
+    public boolean insertDirect(int apartmentId, int month, int year,
+            BigDecimal serviceFee, BigDecimal waterFee, BigDecimal parkingFee,
+            BigDecimal total, String status) throws SQLException {
+        String sql = "INSERT INTO MonthlyBills " +
+                     "(apartment_id, month, year, service_fee, water_fee, parking_fee, total, status) " +
+                     "VALUES (?,?,?,?,?,?,?,?)";
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, b.getApartment().getId());
-            ps.setInt(2, b.getMonth());
-            ps.setInt(3, b.getYear());
-            ps.setBigDecimal(4, b.getServiceFee());
-            ps.setBigDecimal(5, b.getWaterFee());
-            ps.setBigDecimal(6, b.getParkingFee());
-            ps.setBigDecimal(7, b.getTotal());
-            ps.setString(8, b.getStatus() != null ? b.getStatus() : "Chưa thanh toán");
+            ps.setInt(1, apartmentId);
+            ps.setInt(2, month);
+            ps.setInt(3, year);
+            ps.setBigDecimal(4, serviceFee);
+            ps.setBigDecimal(5, waterFee);
+            ps.setBigDecimal(6, parkingFee);
+            ps.setBigDecimal(7, total);
+            ps.setString(8, status != null ? status : "Chưa thanh toán");
             return ps.executeUpdate() > 0;
         }
     }
 
+    /** Insert cu (giu lai de tuong thich nguoc) */
+    public boolean insert(MonthlyBill b) throws SQLException {
+        return insertDirect(
+            b.getApartment().getId(),
+            b.getMonth(), b.getYear(),
+            b.getServiceFee(), b.getWaterFee(), b.getParkingFee(),
+            b.getTotal(), b.getStatus()
+        );
+    }
+
+    /** Dem so hoa don chua thanh toan.
+     *  Status "Da thanh toan" (khong dau) duoc luu khi markPaid.
+     *  Dung NOT LIKE 'Da%' giong logic JSP: st.startsWith("Da") || st.startsWith("Đã")
+     */
+    public int countUnpaid() throws SQLException {
+        String sql = "SELECT COUNT(*) FROM MonthlyBills WHERE status NOT LIKE 'Da%' AND status NOT LIKE N'Đã%'";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) return rs.getInt(1);
+        }
+        return 0;
+    }
+
+    /** Chi update status - query ngan nhat co the */
     public boolean updateStatus(int id, String status) throws SQLException {
         String sql = "UPDATE MonthlyBills SET status = ? WHERE id = ?";
         try (Connection conn = DBUtil.getConnection();
@@ -83,8 +123,17 @@ public class MonthlyBillDAO {
     private MonthlyBill mapRow(ResultSet rs) throws SQLException {
         MonthlyBill b = new MonthlyBill();
         b.setId(rs.getInt("id"));
-        Apartment a = apartmentDAO.findById(rs.getInt("apartment_id"));
+
+        Apartment a = new Apartment();
+        a.setId(rs.getInt("apartment_id"));
+        a.setNumber(rs.getString("apt_number"));
+        a.setFloor(rs.getInt("floor"));
+        a.setArea(rs.getBigDecimal("area"));
+        Block blk = new Block();
+        blk.setId(0);
+        a.setBlock(blk);
         b.setApartment(a);
+
         b.setMonth(rs.getInt("month"));
         b.setYear(rs.getInt("year"));
         b.setServiceFee(rs.getBigDecimal("service_fee"));

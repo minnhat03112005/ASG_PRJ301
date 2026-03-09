@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
 
+
 @WebServlet(name = "UserServlet", urlPatterns = {"/admin/users"})
 public class UserServlet extends HttpServlet {
 
@@ -23,11 +24,16 @@ public class UserServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
-            List<User> users = userDAO.findAll();
+            if (request.getServletContext().getAttribute("deletedUsernamesFixed") == null) {
+                userDAO.fixDeletedUsernames();
+                request.getServletContext().setAttribute("deletedUsernamesFixed", Boolean.TRUE);
+            }
+            boolean showInactive = "1".equals(request.getParameter("showInactive"));
+            List<User> users = showInactive ? userDAO.findInactive() : userDAO.findAll();
             List<Role> roles = roleDAO.findAll();
             request.setAttribute("users", users);
             request.setAttribute("roles", roles);
-            request.setAttribute("paginationUrl", request.getContextPath() + "/admin/users");
+            request.setAttribute("showInactive", showInactive);
             request.getRequestDispatcher("/WEB-INF/jsp/admin/users.jsp").forward(request, response);
         } catch (SQLException e) {
             request.setAttribute("error", "Lỗi tải dữ liệu: " + e.getMessage());
@@ -62,7 +68,27 @@ public class UserServlet extends HttpServlet {
             doGet(request, response);
             return;
         }
+        if (username.trim().length() < 4) {
+            request.setAttribute("error", "Tên đăng nhập phải có ít nhất 4 ký tự.");
+            doGet(request, response);
+            return;
+        }
+        if (password.length() < 6) {
+            request.setAttribute("error", "Mật khẩu phải có ít nhất 6 ký tự.");
+            doGet(request, response);
+            return;
+        }
+        if (phone == null || phone.trim().isEmpty()) {
+            request.setAttribute("error", "Số điện thoại là bắt buộc.");
+            doGet(request, response);
+            return;
+        }
         try {
+            if (userDAO.existsByPhone(phone.trim(), 0)) {
+                request.setAttribute("error", "Số điện thoại đã được sử dụng bởi người dùng khác.");
+                doGet(request, response);
+                return;
+            }
             int roleId = Integer.parseInt(roleIdStr);
             Role role = roleDAO.findById(roleId);
             if (role == null) {
@@ -85,7 +111,15 @@ public class UserServlet extends HttpServlet {
                 doGet(request, response);
             }
         } catch (SQLException | NumberFormatException e) {
-            request.setAttribute("error", "Lỗi: " + e.getMessage());
+            String errMsg = "Lỗi: " + e.getMessage();
+            if (e instanceof SQLException) {
+                SQLException se = (SQLException) e;
+                // SQL Server: 2627 = unique constraint violation
+                if (se.getErrorCode() == 2627 || (se.getMessage() != null && (se.getMessage().contains("UNIQUE") || se.getMessage().contains("duplicate")))) {
+                    errMsg = "Tên đăng nhập đã tồn tại. Vui lòng chọn tên khác.";
+                }
+            }
+            request.setAttribute("error", errMsg);
             doGet(request, response);
         }
     }
@@ -102,8 +136,18 @@ public class UserServlet extends HttpServlet {
             doGet(request, response);
             return;
         }
+        if (phone == null || phone.trim().isEmpty()) {
+            request.setAttribute("error", "Số điện thoại là bắt buộc.");
+            doGet(request, response);
+            return;
+        }
         try {
             int id = Integer.parseInt(idStr);
+            if (userDAO.existsByPhone(phone.trim(), id)) {
+                request.setAttribute("error", "Số điện thoại đã được sử dụng bởi người dùng khác.");
+                doGet(request, response);
+                return;
+            }
             int roleId = Integer.parseInt(roleIdStr);
             User u = userDAO.findById(id);
             if (u == null) {
@@ -115,8 +159,7 @@ public class UserServlet extends HttpServlet {
             u.setPhone(phone != null ? phone.trim() : null);
             u.setEmail(email != null ? email.trim() : null);
             u.setRole(roleDAO.findById(roleId));
-            boolean isActive = activeStr != null && (activeStr.equals("true") || activeStr.equals("on"));
-            u.setActive(isActive);
+            u.setActive("1".equals(activeStr) || "true".equals(activeStr));
             if (userDAO.update(u)) {
                 response.sendRedirect(request.getContextPath() + "/admin/users?msg=updated");
             } else {
@@ -138,8 +181,19 @@ public class UserServlet extends HttpServlet {
         }
         try {
             int id = Integer.parseInt(idStr);
-            userDAO.delete(id);
-            response.sendRedirect(request.getContextPath() + "/admin/users?msg=deleted");
+            // Không cho xóa tài khoản đang đăng nhập
+            User currentUser = (User) request.getSession().getAttribute("currentUser");
+            if (currentUser != null && currentUser.getId() == id) {
+                request.setAttribute("error", "Không thể xóa tài khoản đang đăng nhập.");
+                doGet(request, response);
+                return;
+            }
+            if (userDAO.delete(id)) {
+                response.sendRedirect(request.getContextPath() + "/admin/users?msg=deleted");
+            } else {
+                request.setAttribute("error", "Không thể xóa người dùng (có thể đã bị xóa trước đó).");
+                doGet(request, response);
+            }
         } catch (SQLException | NumberFormatException e) {
             request.setAttribute("error", "Lỗi xóa: " + e.getMessage());
             doGet(request, response);

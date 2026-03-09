@@ -39,7 +39,7 @@ public class RoleFilter implements Filter {
         if (pathInfo.startsWith("/admin/")) {
             allowed = u.getRole() != null && "ADMIN".equals(u.getRole().getCode());
         } else if (pathInfo.startsWith("/management/")) {
-            allowed = u.getRole() != null && "MANAGEMENT".equals(u.getRole().getCode());
+            allowed = u.getRole() != null && ("MANAGEMENT".equals(u.getRole().getCode()) || "ADMIN".equals(u.getRole().getCode()));
         } else if (pathInfo.startsWith("/staff/")) {
             allowed = u.getRole() != null && "STAFF".equals(u.getRole().getCode());
         } else if (pathInfo.startsWith("/resident/")) {

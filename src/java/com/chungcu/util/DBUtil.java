@@ -9,60 +9,66 @@ import javax.naming.NamingException;
 import javax.sql.DataSource;
 
 /**
- * Kết nối cơ sở dữ liệu SQL Server qua JDBC.
- * Ưu tiên DataSource (JNDI) nếu cấu hình trong context.xml; nếu không dùng DriverManager.
+ * Kết nối SQL Server qua JDBC.
+ * JNDI chỉ lookup 1 lần (double-checked locking), hạn chế overhead mỗi request.
  */
 public final class DBUtil {
 
     private static final String JNDI_NAME = "jdbc/ChungCuDB";
-    private static final String DRIVER = "com.microsoft.sqlserver.jdbc.SQLServerDriver";
-    private static String url;
-    private static String user;
-    private static String password;
+    private static final String DRIVER    = "com.microsoft.sqlserver.jdbc.SQLServerDriver";
+
+    private static volatile DataSource cachedDataSource = null;
+    private static volatile boolean    jndiChecked      = false;
+
+    private static String dbUrl;
+    private static String dbUser;
+    private static String dbPassword;
 
     static {
         try {
             Class.forName(DRIVER);
         } catch (ClassNotFoundException e) {
-            throw new RuntimeException("Không tìm thấy JDBC driver SQL Server. Thêm file mssql-jdbc-*.jar vào WEB-INF/lib.", e);
+            throw new RuntimeException("Khong tim thay JDBC driver SQL Server.", e);
         }
     }
 
+    /** Cau hinh ket noi - goi tu DBContextListener khi app khoi dong. */
+    public static synchronized void setConnectionParams(String url, String user, String password) {
+        dbUrl      = url;
+        dbUser     = user;
+        dbPassword = password;
+    }
+
     /**
-     * Lấy kết nối: thử JNDI trước, nếu không có thì dùng URL từ context.
+     * Lay connection: thu JNDI 1 lan, sau dung cache.
+     * Neu khong co JNDI, dung DriverManager voi thong tin da cau hinh.
      */
     public static Connection getConnection() throws SQLException {
-        try {
-            Context ctx = new InitialContext();
-            DataSource ds = (DataSource) ctx.lookup("java:comp/env/" + JNDI_NAME);
-            if (ds != null) {
-                return ds.getConnection();
+        if (!jndiChecked) {
+            synchronized (DBUtil.class) {
+                if (!jndiChecked) {
+                    jndiChecked = true;
+                    try {
+                        Context ctx = new InitialContext();
+                        cachedDataSource = (DataSource) ctx.lookup("java:comp/env/" + JNDI_NAME);
+                    } catch (NamingException ignored) {
+                        // Khong co JNDI -> dung DriverManager
+                    }
+                }
             }
-        } catch (NamingException e) {
-            // Bỏ qua, dùng fallback
         }
-        if (url != null && user != null && password != null) {
-            return DriverManager.getConnection(url, user, password);
+        if (cachedDataSource != null) {
+            return cachedDataSource.getConnection();
         }
-        throw new SQLException("Chưa cấu hình kết nối DB. Kiểm tra context.xml hoặc tham số context.");
-    }
-
-    /**
-     * Cấu hình kết nối trực tiếp (khi không dùng JNDI).
-     * Gọi từ ServletContextListener hoặc filter với tham số từ web.xml.
-     */
-    public static void setConnectionParams(String jdbcUrl, String dbUser, String dbPassword) {
-        url = jdbcUrl;
-        user = dbUser;
-        password = dbPassword;
+        if (dbUrl == null) {
+            throw new SQLException("Chua cau hinh ket noi DB. Kiem tra web.xml.");
+        }
+        return DriverManager.getConnection(dbUrl, dbUser, dbPassword);
     }
 
     public static void closeQuietly(Connection conn) {
         if (conn != null) {
-            try {
-                conn.close();
-            } catch (SQLException ignored) {
-            }
+            try { conn.close(); } catch (SQLException ignored) { }
         }
     }
 }

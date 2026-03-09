@@ -33,6 +33,7 @@ public class AuthFilter implements Filter {
 
         if (pathInfo.equals("/login") || pathInfo.equals("/login.do")
                 || pathInfo.equals("/logout") || pathInfo.equals("/logout.do")
+                || pathInfo.equals("/forgot-password") || pathInfo.equals("/register")
                 || pathInfo.startsWith("/static/") || pathInfo.startsWith("/images/")
                 || pathInfo.endsWith(".css") || pathInfo.endsWith(".js")
                 || pathInfo.endsWith(".jpg")

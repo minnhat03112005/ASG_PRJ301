@@ -145,7 +145,7 @@
                     <div class="card-header">
                         <h2 style="margin:0;">📩 Phê duyệt Yêu cầu</h2>
                         <div class="search-box">
-                            <input type="text" id="userSearch" placeholder="Tìm kiếm nhanh..." onkeyup="filterTable()">
+                            <input type="text" id="userSearch" placeholder="Tìm theo căn hộ, tiêu đề, trạng thái..." onkeyup="filterTable()">
                             <i class="fas fa-search"></i>
                         </div>
                     </div>
