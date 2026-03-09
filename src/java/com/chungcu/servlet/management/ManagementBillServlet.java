@@ -10,78 +10,84 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.math.BigDecimal;
+import java.net.URLEncoder;
 import java.sql.SQLException;
 import java.util.List;
 
 @WebServlet(name = "ManagementBillServlet", urlPatterns = {"/management/bills"})
 public class ManagementBillServlet extends HttpServlet {
 
-    private final MonthlyBillDAO billDAO = new MonthlyBillDAO();
-    private final ApartmentDAO apartmentDAO = new ApartmentDAO();
+    private final MonthlyBillDAO billDAO      = new MonthlyBillDAO();
+    private final ApartmentDAO   apartmentDAO = new ApartmentDAO();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
-            List<MonthlyBill> bills = billDAO.findAll();
-            List<Apartment> apartments = apartmentDAO.findAll();
-            request.setAttribute("bills", bills);
+            List<MonthlyBill> bills      = billDAO.findAll();
+            List<Apartment>   apartments = apartmentDAO.findAllForDropdown();
+            request.setAttribute("bills",      bills);
             request.setAttribute("apartments", apartments);
         } catch (SQLException e) {
-            request.setAttribute("error", "Lỗi tải dữ liệu: " + e.getMessage());
+            request.setAttribute("error", "Loi tai du lieu: " + e.getMessage());
         }
-        request.getRequestDispatcher("/WEB-INF/jsp/admin/bills.jsp").forward(request, response);
+        request.getRequestDispatcher("/WEB-INF/jsp/management/bills.jsp").forward(request, response);
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+
+        request.setCharacterEncoding("UTF-8");
         String action = request.getParameter("action");
-        String ctx = request.getContextPath();
+        String ctx    = request.getContextPath();
 
         try {
-            if ("updateStatus".equals(action)) {
-                // Xác nhận thu tiền: chuyển trạng thái sang "Đã thanh toán"
-                int id = Integer.parseInt(request.getParameter("id"));
+            if ("markPaid".equals(action)) {
+                // Chi can update status, khong can load gi ca
+                int id = Integer.parseInt(request.getParameter("id").trim());
                 billDAO.updateStatus(id, "Đã thanh toán");
-                response.sendRedirect(ctx + "/management/bills?msg=Xác+nhận+thanh+toán+thành+công!");
+                response.sendRedirect(ctx + "/management/bills?msg=" + enc("Thu tiền hóa đơn thành công!"));
 
-            } else if ("add".equals(action)) {
-                // Tạo hóa đơn mới
-                int apartmentId = Integer.parseInt(request.getParameter("apartment_id"));
-                int month = Integer.parseInt(request.getParameter("month"));
-                int year = Integer.parseInt(request.getParameter("year"));
-                BigDecimal serviceFee = new BigDecimal(request.getParameter("service_fee").isEmpty() ? "0" : request.getParameter("service_fee"));
-                BigDecimal waterFee = new BigDecimal(request.getParameter("water_fee").isEmpty() ? "0" : request.getParameter("water_fee"));
-                BigDecimal parkingFee = new BigDecimal(request.getParameter("parking_fee").isEmpty() ? "0" : request.getParameter("parking_fee"));
-                BigDecimal total = new BigDecimal(request.getParameter("total").isEmpty() ? "0" : request.getParameter("total"));
+            } else if ("create".equals(action)) {
+                // Doc tham so tu form
+                int        apartmentId = Integer.parseInt(request.getParameter("apartment_id").trim());
+                int        month       = Integer.parseInt(request.getParameter("month").trim());
+                int        year        = Integer.parseInt(request.getParameter("year").trim());
+                BigDecimal serviceFee  = parseDec(request.getParameter("service_fee"));
+                BigDecimal waterFee    = parseDec(request.getParameter("water_fee"));
+                BigDecimal parkingFee  = parseDec(request.getParameter("parking_fee"));
+                BigDecimal total       = serviceFee.add(waterFee).add(parkingFee);
 
-                Apartment apt = apartmentDAO.findById(apartmentId);
-                if (apt == null) {
-                    response.sendRedirect(ctx + "/management/bills?msg=Không+tìm+thấy+căn+hộ");
+                // Kiem tra hoa don da ton tai chua
+                if (billDAO.existsBill(apartmentId, month, year)) {
+                    response.sendRedirect(ctx + "/management/bills?err=" + enc("Hóa đơn tháng " + month + "/" + year + " cho phòng này đã tồn tại!"));
                     return;
                 }
 
-                MonthlyBill bill = new MonthlyBill();
-                bill.setApartment(apt);
-                bill.setMonth(month);
-                bill.setYear(year);
-                bill.setServiceFee(serviceFee);
-                bill.setWaterFee(waterFee);
-                bill.setParkingFee(parkingFee);
-                bill.setTotal(total);
-                bill.setStatus("Chưa thanh toán");
-
-                billDAO.insert(bill);
-                response.sendRedirect(ctx + "/management/bills?msg=Tạo+hóa+đơn+mới+thành+công!");
+                // Dung insertDirect - khong can goi apartmentDAO.findById()
+                billDAO.insertDirect(apartmentId, month, year, serviceFee, waterFee, parkingFee, total, "Chưa thanh toán");
+                response.sendRedirect(ctx + "/management/bills?msg=" + enc("Tạo hóa đơn thành công!"));
 
             } else {
                 response.sendRedirect(ctx + "/management/bills");
             }
-        } catch (SQLException | NumberFormatException e) {
-            request.setAttribute("error", "Lỗi xử lý: " + e.getMessage());
-            doGet(request, response);
+
+        } catch (NumberFormatException e) {
+            response.sendRedirect(ctx + "/management/bills?err=" + enc("Dữ liệu không hợp lệ!"));
+        } catch (SQLException e) {
+            response.sendRedirect(ctx + "/management/bills?err=" + enc("Lỗi cơ sở dữ liệu: " + e.getMessage()));
         }
+    }
+
+    private static String enc(String s) {
+        try { return URLEncoder.encode(s, "UTF-8"); } catch (UnsupportedEncodingException e) { return s; }
+    }
+
+    private static BigDecimal parseDec(String s) {
+        if (s == null || s.trim().isEmpty()) return BigDecimal.ZERO;
+        try { return new BigDecimal(s.trim()); } catch (NumberFormatException e) { return BigDecimal.ZERO; }
     }
 }

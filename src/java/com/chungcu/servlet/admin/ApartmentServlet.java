@@ -203,6 +203,12 @@ public class ApartmentServlet extends HttpServlet {
         }
         try {
             int aptId = Integer.parseInt(aptIdStr);
+            // Validate SĐT không trùng
+            if (phone != null && !phone.trim().isEmpty() && residentDAO.existsByPhone(phone.trim(), 0)) {
+                request.setAttribute("error", "Số điện thoại đã được sử dụng bởi cư dân khác.");
+                doGet(request, response);
+                return;
+            }
             Resident r = new Resident();
             r.setApartmentId(aptId);
             r.setFullName(fullName.trim());
@@ -232,8 +238,15 @@ public class ApartmentServlet extends HttpServlet {
         }
         try {
             int aptId = Integer.parseInt(aptIdStr);
+            int resId  = Integer.parseInt(resIdStr);
+            // Validate SĐT không trùng với cư dân khác
+            if (phone != null && !phone.trim().isEmpty() && residentDAO.existsByPhone(phone.trim(), resId)) {
+                request.setAttribute("error", "Số điện thoại đã được sử dụng bởi cư dân khác.");
+                doGet(request, response);
+                return;
+            }
             Resident r = new Resident();
-            r.setId(Integer.parseInt(resIdStr));
+            r.setId(resId);
             r.setApartmentId(aptId);
             r.setFullName(fullName.trim());
             r.setRelationship(relationship != null ? relationship.trim() : "");

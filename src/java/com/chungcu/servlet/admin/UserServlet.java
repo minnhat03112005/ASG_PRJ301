@@ -84,6 +84,11 @@ public class UserServlet extends HttpServlet {
             return;
         }
         try {
+            if (userDAO.existsByPhone(phone.trim(), 0)) {
+                request.setAttribute("error", "Số điện thoại đã được sử dụng bởi người dùng khác.");
+                doGet(request, response);
+                return;
+            }
             int roleId = Integer.parseInt(roleIdStr);
             Role role = roleDAO.findById(roleId);
             if (role == null) {
@@ -138,6 +143,11 @@ public class UserServlet extends HttpServlet {
         }
         try {
             int id = Integer.parseInt(idStr);
+            if (userDAO.existsByPhone(phone.trim(), id)) {
+                request.setAttribute("error", "Số điện thoại đã được sử dụng bởi người dùng khác.");
+                doGet(request, response);
+                return;
+            }
             int roleId = Integer.parseInt(roleIdStr);
             User u = userDAO.findById(id);
             if (u == null) {

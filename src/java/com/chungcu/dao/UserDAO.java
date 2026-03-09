@@ -179,6 +179,46 @@ public class UserDAO {
         return null;
     }
 
+    /**
+     * Dem so user active co role thuoc danh sach codes.
+     * Dung de tinh tong cu dan (OWNER + TENANT_REP) cho dashboard.
+     */
+    public int countByRoleCodes(String... codes) throws SQLException {
+        if (codes == null || codes.length == 0) return 0;
+        StringBuilder placeholders = new StringBuilder("?");
+        for (int i = 1; i < codes.length; i++) placeholders.append(",?");
+        String sql = "SELECT COUNT(*) FROM Users u "
+                   + "INNER JOIN Roles r ON u.role_id = r.id "
+                   + "WHERE r.code IN (" + placeholders + ") AND u.is_active = 1 "
+                   + "AND u.username NOT LIKE '%_deleted_%'";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (int i = 0; i < codes.length; i++) ps.setString(i + 1, codes[i]);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * Kiem tra SĐT da ton tai chua (trong user dang active).
+     * excludeId: truyen 0 khi them moi, truyen id user hien tai khi sua.
+     */
+    public boolean existsByPhone(String phone, int excludeId) throws SQLException {
+        String sql = excludeId > 0
+            ? "SELECT 1 FROM Users WHERE phone = ? AND id <> ? AND is_active = 1"
+            : "SELECT 1 FROM Users WHERE phone = ? AND is_active = 1";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, phone);
+            if (excludeId > 0) ps.setInt(2, excludeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
     public User findByUsername(String username) throws SQLException {
         String sql = "SELECT id, username, password, full_name, phone, email, role_id, is_active, created_at "
                    + "FROM Users WHERE username = ?";
