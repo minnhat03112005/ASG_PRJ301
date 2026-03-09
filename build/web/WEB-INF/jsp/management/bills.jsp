@@ -434,6 +434,8 @@
                                                             placeholder="Tự động tính"
                                                             style="background:#f5f5f5;color:#888;cursor:not-allowed">
                                                         <input type="hidden" name="water_fee" id="water_fee" value="0">
+                                                        <input type="hidden" name="water_usage" id="water_usage_hidden"
+                                                            value="0">
                                                     </div>
                                                 </div>
 
@@ -494,6 +496,7 @@
                                             var waterFee = Math.round(units * 15000);
                                             document.getElementById("water_fee").value = waterFee;
                                             document.getElementById("water_fee_display").value = waterFee;
+                                            document.getElementById("water_usage_hidden").value = units;
                                             calcTotal();
                                         }
 

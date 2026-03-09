@@ -16,7 +16,7 @@ public class MonthlyBillDAO {
 
     private static final String SELECT_ALL =
         "SELECT b.id, b.apartment_id, b.month, b.year, " +
-        "       b.service_fee, b.water_fee, b.parking_fee, b.total, b.status, b.created_at, " +
+        "       b.service_fee, b.water_fee, b.water_usage, b.parking_fee, b.total, b.status, b.created_at, " +
         "       a.number AS apt_number, a.floor, a.area " +
         "FROM MonthlyBills b " +
         "LEFT JOIN Apartments a ON a.id = b.apartment_id ";
@@ -66,11 +66,11 @@ public class MonthlyBillDAO {
      * Day la cach nhanh nhat, tranh N+1 queries.
      */
     public boolean insertDirect(int apartmentId, int month, int year,
-            BigDecimal serviceFee, BigDecimal waterFee, BigDecimal parkingFee,
-            BigDecimal total, String status) throws SQLException {
+            BigDecimal serviceFee, BigDecimal waterFee, BigDecimal waterUsage,
+            BigDecimal parkingFee, BigDecimal total, String status) throws SQLException {
         String sql = "INSERT INTO MonthlyBills " +
-                     "(apartment_id, month, year, service_fee, water_fee, parking_fee, total, status) " +
-                     "VALUES (?,?,?,?,?,?,?,?)";
+                     "(apartment_id, month, year, service_fee, water_fee, water_usage, parking_fee, total, status) " +
+                     "VALUES (?,?,?,?,?,?,?,?,?)";
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, apartmentId);
@@ -78,9 +78,10 @@ public class MonthlyBillDAO {
             ps.setInt(3, year);
             ps.setBigDecimal(4, serviceFee);
             ps.setBigDecimal(5, waterFee);
-            ps.setBigDecimal(6, parkingFee);
-            ps.setBigDecimal(7, total);
-            ps.setString(8, status != null ? status : "Chưa thanh toán");
+            ps.setBigDecimal(6, waterUsage);
+            ps.setBigDecimal(7, parkingFee);
+            ps.setBigDecimal(8, total);
+            ps.setString(9, status != null ? status : "Chưa thanh toán");
             return ps.executeUpdate() > 0;
         }
     }
@@ -90,7 +91,8 @@ public class MonthlyBillDAO {
         return insertDirect(
             b.getApartment().getId(),
             b.getMonth(), b.getYear(),
-            b.getServiceFee(), b.getWaterFee(), b.getParkingFee(),
+            b.getServiceFee(), b.getWaterFee(), b.getWaterUsage(),
+            b.getParkingFee(),
             b.getTotal(), b.getStatus()
         );
     }
@@ -138,6 +140,7 @@ public class MonthlyBillDAO {
         b.setYear(rs.getInt("year"));
         b.setServiceFee(rs.getBigDecimal("service_fee"));
         b.setWaterFee(rs.getBigDecimal("water_fee"));
+        b.setWaterUsage(rs.getBigDecimal("water_usage"));
         b.setParkingFee(rs.getBigDecimal("parking_fee"));
         b.setTotal(rs.getBigDecimal("total"));
         b.setStatus(rs.getString("status"));
