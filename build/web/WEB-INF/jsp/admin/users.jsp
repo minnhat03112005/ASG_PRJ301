@@ -1,4 +1,4 @@
-﻿<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
     <%@ page import="java.util.List" %>
         <%@ page import="com.chungcu.model.User" %>
             <%@ page import="com.chungcu.model.Role" %>
@@ -13,68 +13,78 @@
                                 <head>
                                     <meta charset="UTF-8">
                                     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                                    <title>Quản lý Người dùng | Apartment Pro</title>
+                                    <title>Quản lý người dùng | Apartment Pro</title>
                                     <link rel="stylesheet"
                                         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
                                     <style>
                                         :root {
-                                            --primary-color: #3498db;
-                                            --bg-color: #f4f7f6;
+                                            --primary: #3498db;
+                                            --dark: #2c3e50;
                                             --success: #27ae60;
                                             --danger: #e74c3c;
-                                            --warning: #f39c12;
+                                            --warning: #f1c40f;
+                                            --bg: #f8f9fa;
+                                            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
                                         }
 
                                         body {
                                             font-family: 'Segoe UI', sans-serif;
                                             margin: 0;
+                                            background: var(--bg);
+                                            color: #333;
+                                        }
+
+                                        /* ===== LAYOUT & TABLE (GIỮ NGUYÊN GIAO DIỆN CHÍNH) ===== */
+                                        .app-layout {
                                             display: flex;
-                                            background: var(--bg-color);
                                             min-height: 100vh;
                                         }
 
                                         .main-content {
-                                            flex-grow: 1;
-                                            display: flex;
-                                            flex-direction: column;
-                                            min-width: 0;
+                                            flex: 1;
+                                            padding: 30px;
+                                            background: var(--bg);
+                                            overflow-x: auto;
                                         }
 
                                         .container {
-                                            padding: 25px;
+                                            max-width: 1400px;
+                                            margin: auto;
                                         }
 
-                                        /* Card & Table */
                                         .card {
                                             background: white;
-                                            padding: 20px;
-                                            border-radius: 10px;
-                                            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+                                            padding: 30px;
+                                            border-radius: 16px;
+                                            box-shadow: var(--card-shadow);
                                         }
 
-                                        .card-header {
+                                        .toolbar {
                                             display: flex;
                                             justify-content: space-between;
                                             align-items: center;
-                                            margin-bottom: 20px;
-                                            gap: 10px;
+                                            margin-bottom: 30px;
+                                            gap: 20px;
                                         }
 
                                         .search-box {
                                             position: relative;
+                                            flex: 1;
+                                            max-width: 450px;
                                         }
 
                                         .search-box input {
-                                            padding: 8px 35px 8px 15px;
-                                            border-radius: 20px;
-                                            border: 1px solid #ddd;
-                                            width: 300px;
+                                            width: 100%;
+                                            padding: 12px 15px 12px 45px;
+                                            border-radius: 10px;
+                                            border: 1px solid #dee2e6;
+                                            box-sizing: border-box;
                                         }
 
                                         .search-box i {
                                             position: absolute;
-                                            right: 12px;
-                                            top: 10px;
+                                            left: 15px;
+                                            top: 14px;
                                             color: #999;
                                         }
 
@@ -84,27 +94,25 @@
                                         }
 
                                         th {
-                                            background: #f8f9fa;
-                                            padding: 12px;
-                                            text-align: left;
+                                            padding: 15px;
+                                            background: #fafafa;
+                                            font-size: 0.75rem;
+                                            text-transform: uppercase;
                                             border-bottom: 2px solid #eee;
-                                            color: #666;
-                                            font-size: 13px;
+                                            text-align: left;
                                         }
 
                                         td {
-                                            padding: 12px;
-                                            border-bottom: 1px solid #eee;
-                                            font-size: 14px;
-                                            vertical-align: middle;
+                                            padding: 18px 15px;
+                                            border-bottom: 1px solid #f1f1f1;
                                         }
 
-                                        /* Badges */
                                         .badge {
-                                            padding: 4px 10px;
-                                            border-radius: 4px;
-                                            font-size: 11px;
-                                            font-weight: bold;
+                                            padding: 6px 12px;
+                                            border-radius: 6px;
+                                            font-size: 0.7rem;
+                                            font-weight: 700;
+                                            text-transform: uppercase;
                                         }
 
                                         .badge-admin {
@@ -125,14 +133,11 @@
                                         .status-pill {
                                             display: inline-flex;
                                             align-items: center;
-                                            gap: 5px;
-                                            padding: 4px 10px;
+                                            padding: 6px 14px;
                                             border-radius: 20px;
-                                            font-size: 11px;
-                                            font-weight: bold;
+                                            font-size: 0.8rem;
+                                            font-weight: 600;
                                             text-decoration: none;
-                                            cursor: pointer;
-                                            border: none;
                                         }
 
                                         .status-active {
@@ -145,126 +150,85 @@
                                             color: #dc2626;
                                         }
 
-                                        /* Buttons */
                                         .btn {
-                                            padding: 8px 15px;
                                             border: none;
-                                            border-radius: 6px;
+                                            border-radius: 8px;
                                             cursor: pointer;
-                                            font-size: 12px;
+                                            font-weight: 600;
                                             display: inline-flex;
                                             align-items: center;
-                                            gap: 6px;
-                                            transition: 0.2s;
+                                            justify-content: center;
                                             text-decoration: none;
+                                            transition: 0.2s;
                                         }
 
                                         .btn-primary {
-                                            background: var(--primary-color);
+                                            background: var(--primary);
                                             color: white;
-                                        }
-
-                                        .btn-primary:hover {
-                                            background: #2980b9;
+                                            padding: 10px 20px;
                                         }
 
                                         .btn-edit {
                                             background: #f0f7ff;
                                             color: #007bff;
-                                            width: 32px;
-                                            height: 32px;
-                                            padding: 0;
-                                            justify-content: center;
+                                            width: 36px;
+                                            height: 36px;
+                                            margin-right: 5px;
                                         }
 
                                         .btn-delete {
                                             background: #fff1f1;
                                             color: #dc3545;
-                                            width: 32px;
-                                            height: 32px;
-                                            padding: 0;
-                                            justify-content: center;
+                                            width: 36px;
+                                            height: 36px;
                                         }
 
-                                        .btn-edit:hover {
-                                            background: #007bff;
-                                            color: white;
-                                        }
-
-                                        .btn-delete:hover {
-                                            background: #dc3545;
-                                            color: white;
-                                        }
-
-                                        /* User meta */
-                                        .user-name {
-                                            font-weight: 600;
-                                            color: #2c3e50;
-                                            display: block;
-                                        }
-
-                                        .user-un {
-                                            font-size: 12px;
-                                            color: #7f8c8d;
-                                        }
-
-                                        /* Modal */
+                                        /* ===== MODAL ===== */
                                         .modal {
-                                            display: none;
                                             position: fixed;
-                                            z-index: 1000;
-                                            left: 0;
-                                            top: 0;
-                                            width: 100%;
-                                            height: 100%;
+                                            inset: 0;
                                             background: rgba(0, 0, 0, 0.5);
-                                            backdrop-filter: blur(3px);
+                                            backdrop-filter: blur(4px);
+                                            display: flex;
+                                            align-items: center;
+                                            justify-content: center;
+                                            z-index: 9999;
+                                            opacity: 0;
+                                            visibility: hidden;
+                                            transition: all 0.3s ease;
+                                        }
+
+                                        .modal.show {
+                                            opacity: 1;
+                                            visibility: visible;
                                         }
 
                                         .modal-content {
                                             background: white;
-                                            margin: 5% auto;
-                                            padding: 25px;
-                                            width: 540px;
+                                            padding: 30px;
+                                            border-radius: 20px;
+                                            width: 580px;
                                             max-width: 95%;
-                                            border-radius: 12px;
-                                            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.2);
+                                            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+                                            transform: translateY(-20px);
+                                            transition: 0.3s;
                                         }
 
-                                        .modal-header {
-                                            display: flex;
-                                            justify-content: space-between;
-                                            align-items: center;
-                                            border-bottom: 1px solid #eee;
-                                            padding-bottom: 15px;
-                                            margin-bottom: 20px;
-                                        }
-
-                                        .modal-header h3 {
-                                            margin: 0;
-                                            font-size: 1.1rem;
-                                            color: #2c3e50;
-                                        }
-
-                                        .modal-close {
-                                            background: none;
-                                            border: none;
-                                            font-size: 1.4rem;
-                                            cursor: pointer;
-                                            color: #999;
-                                            line-height: 1;
+                                        .modal.show .modal-content {
+                                            transform: translateY(0);
                                         }
 
                                         .form-grid {
                                             display: grid;
                                             grid-template-columns: 1fr 1fr;
                                             gap: 15px;
+                                            margin-top: 20px;
                                         }
 
                                         .form-group {
                                             display: flex;
                                             flex-direction: column;
-                                            gap: 5px;
+                                            gap: 6px;
                                         }
 
                                         .form-group.full {
@@ -272,398 +236,415 @@
                                         }
 
                                         .form-group label {
-                                            font-size: 12px;
+                                            font-size: 0.85rem;
                                             font-weight: 600;
-                                            color: #555;
+                                            color: var(--dark);
+                                            display: flex;
+                                            align-items: center;
+                                            gap: 8px;
                                         }
 
                                         .form-group label i {
-                                            color: var(--primary-color);
-                                            margin-right: 5px;
+                                            color: var(--primary);
+                                            width: 14px;
                                         }
 
                                         .form-group input,
                                         .form-group select {
-                                            padding: 9px 12px;
+                                            padding: 11px 15px;
                                             border: 1px solid #ddd;
-                                            border-radius: 6px;
-                                            font-size: 14px;
+                                            border-radius: 10px;
+                                            font-size: 0.95rem;
                                             outline: none;
                                             transition: 0.2s;
-                                            box-sizing: border-box;
-                                            width: 100%;
                                         }
 
-                                        .form-group input:focus,
-                                        .form-group select:focus {
-                                            border-color: var(--primary-color);
+                                        .form-group input:focus {
+                                            border-color: var(--primary);
                                             box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
                                         }
 
-                                        .alert {
-                                            padding: 12px 15px;
-                                            border-radius: 8px;
-                                            margin-bottom: 15px;
+                                        .user-meta {
                                             display: flex;
-                                            align-items: center;
-                                            gap: 10px;
+                                            flex-direction: column;
                                         }
 
-                                        .alert-success {
-                                            background: #d4edda;
-                                            color: #155724;
-                                            border-left: 5px solid var(--success);
+                                        .user-name {
+                                            font-weight: 600;
+                                            color: var(--dark);
                                         }
 
-                                        .alert-danger {
-                                            background: #f8d7da;
-                                            color: #721c24;
-                                            border-left: 5px solid var(--danger);
+                                        .user-un {
+                                            font-size: 0.8rem;
+                                            color: #7f8c8d;
                                         }
                                     </style>
                                 </head>
 
                                 <body>
+                                    <div class="app-layout">
+                                        <jsp:include page="/WEB-INF/jsp/common/sidebar.jsp" />
 
-                                    <jsp:include page="/WEB-INF/jsp/common/sidebar.jsp" />
+                                        <div class="main-content">
+                                            <div class="container">
+                                                <% if (msg !=null) { %>
+                                                    <div
+                                                        style="background:#ecfdf5;border-left:4px solid var(--success);padding:15px;border-radius:8px;margin-bottom:20px; color:#065f46;">
+                                                        <i class="fas fa-check-circle"></i>
+                                                        <%= msg %>
+                                                    </div>
+                                                    <% } %>
 
-                                    <div class="main-content">
-                                        <jsp:include page="/WEB-INF/jsp/common/header.jsp" />
+                                                        <% if (error !=null) { %>
+                                                            <div
+                                                                style="background:#fef2f2;border-left:4px solid var(--danger);padding:15px;border-radius:8px;margin-bottom:20px; color:#991b1b;">
+                                                                <i class="fas fa-exclamation-circle"></i>
+                                                                <%= error %>
+                                                            </div>
+                                                            <% } %>
 
-                                        <div class="container">
-                                            <% if (msg !=null) { String msgText="added" .equals(msg)
-                                                ? "Thêm thành viên mới thành công!" : "updated" .equals(msg)
-                                                ? "Cập nhật thông tin thành viên thành công!" : "deleted" .equals(msg)
-                                                ? "Xóa tài khoản thành công!" : msg; %>
-                                                <div class="alert alert-success">
-                                                    <i class="fas fa-check-circle"></i>
-                                                    <%= msgText %>
-                                                </div>
-                                                <% } %>
-                                                    <% if (error !=null) { %>
-                                                        <div class="alert alert-danger">
-                                                            <i class="fas fa-exclamation-circle"></i>
-                                                            <%= error %>
-                                                        </div>
-                                                        <% } %>
-
-                                                            <div class="card">
-                                                                <div class="card-header">
-                                                                    <h2 style="margin:0;"><i class="fas fa-users-cog"
-                                                                            style="color: var(--primary-color);"></i>
-                                                                        Quản lý Người dùng</h2>
-                                                                    <div
-                                                                        style="display: flex; gap: 10px; align-items: center;">
+                                                                <div class="card">
+                                                                    <div class="toolbar">
                                                                         <div class="search-box">
-                                                                            <input type="text" id="userSearch"
-                                                                                placeholder="Tìm tên, SĐT, tên đăng nhập..."
-                                                                                onkeyup="filterTable()">
                                                                             <i class="fas fa-search"></i>
+                                                                            <input type="text" id="userSearch"
+                                                                                placeholder="Tìm tên, SĐT hoặc tên người dùng..."
+                                                                                onkeyup="filterTable()">
                                                                         </div>
-                                                                        <button onclick="openAddModal()"
-                                                                            class="btn btn-primary">
-                                                                            <i class="fas fa-user-plus"></i> Thêm thành
-                                                                            viên
+                                                                        <button class="btn btn-primary"
+                                                                            onclick="openAddModal()">
+                                                                            <i class="fas fa-user-plus"
+                                                                                style="margin-right: 8px;"></i> Thêm
+                                                                            thành viên
                                                                         </button>
                                                                     </div>
-                                                                </div>
 
-                                                                <div style="overflow-x: auto;">
-                                                                    <table id="userTable">
-                                                                        <thead>
-                                                                            <tr>
-                                                                                <th>Thông tin</th>
-                                                                                <th>Liên hệ</th>
-                                                                                <th>Vai trò</th>
-                                                                                <th>Trạng thái</th>
-                                                                                <th style="text-align: right;">Thao tác
-                                                                                </th>
-                                                                            </tr>
-                                                                        </thead>
-                                                                        <tbody>
-                                                                            <% if (users !=null && !users.isEmpty()) {
-                                                                                for (User u : users) { String
-                                                                                roleCode=(u.getRole() !=null) ?
-                                                                                u.getRole().getCode() : "" ; String
-                                                                                roleClass="badge-staff" ; if
-                                                                                ("ADMIN".equals(roleCode))
-                                                                                roleClass="badge-admin" ; else if
-                                                                                ("OWNER".equals(roleCode))
-                                                                                roleClass="badge-resident" ; String
-                                                                                statusClass=u.isActive()
-                                                                                ? "status-active" : "status-inactive" ;
-                                                                                String statusTitle=u.isActive()
-                                                                                ? "Khóa tài khoản"
-                                                                                : "Kích hoạt tài khoản" ; String
-                                                                                uPhone=u.getPhone() !=null ?
-                                                                                u.getPhone() : "" ; String
-                                                                                uEmail=u.getEmail() !=null ?
-                                                                                u.getEmail() : "" ; String
-                                                                                uRoleId=(u.getRole() !=null) ?
-                                                                                String.valueOf(u.getRole().getId()) : ""
-                                                                                ; %>
-                                                                                <tr class="user-row">
-                                                                                    <td>
-                                                                                        <span class="user-name">
-                                                                                            <%= u.getFullName() %>
-                                                                                        </span>
-                                                                                        <span class="user-un">@<%=
-                                                                                                u.getUsername() %>
-                                                                                        </span>
-                                                                                    </td>
-                                                                                    <td>
-                                                                                        <div
-                                                                                            style="font-size: 13px; color: #555;">
-                                                                                            <i class="fas fa-phone-alt"
-                                                                                                style="width:14px; color:#aaa;"></i>
-                                                                                            <%= u.getPhone() !=null ?
-                                                                                                u.getPhone() : "N/A" %>
-                                                                                        </div>
-                                                                                        <div
-                                                                                            style="font-size: 13px; color: #555; margin-top: 3px;">
-                                                                                            <i class="fas fa-envelope"
-                                                                                                style="width:14px; color:#aaa;"></i>
-                                                                                            <%= u.getEmail() !=null ?
-                                                                                                u.getEmail() : "N/A" %>
-                                                                                        </div>
-                                                                                    </td>
-                                                                                    <td>
-                                                                                        <span
-                                                                                            class="badge <%= roleClass %>">
-                                                                                            <%= (u.getRole() !=null) ?
-                                                                                                u.getRole().getName()
-                                                                                                : "Chưa rõ" %>
-                                                                                        </span>
-                                                                                    </td>
-                                                                                    <td>
-                                                                                        <a href="<%= ctx %>/admin/users?action=toggleStatus&id=<%= u.getId() %>"
-                                                                                            class="status-pill <%= statusClass %>"
-                                                                                            title="Nhấn để <%= statusTitle %>">
-                                                                                            <span
-                                                                                                style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>
-                                                                                            <%= u.isActive()
-                                                                                                ? "Hoạt động"
-                                                                                                : "Đã khóa" %>
-                                                                                        </a>
-                                                                                    </td>
-                                                                                    <td style="text-align: right;">
-                                                                                        <div
-                                                                                            style="display: flex; justify-content: flex-end; gap: 6px;">
-                                                                                            <button
-                                                                                                class="btn btn-edit btn-edit-trigger"
-                                                                                                data-id="<%= u.getId() %>"
-                                                                                                data-username="<%= u.getUsername() %>"
-                                                                                                data-fullname="<%= u.getFullName() %>"
-                                                                                                data-phone="<%= uPhone %>"
-                                                                                                data-email="<%= uEmail %>"
-                                                                                                data-roleid="<%= uRoleId %>"
-                                                                                                data-active="<%= u.isActive() %>"
-                                                                                                title="Chỉnh sửa">
-                                                                                                <i
-                                                                                                    class="fas fa-pen"></i>
-                                                                                            </button>
-                                                                                            <% if (currentUser==null ||
-                                                                                                u.getId()
-                                                                                                !=currentUser.getId()) {
-                                                                                                %>
-                                                                                                <button type="button"
-                                                                                                    class="btn btn-delete"
-                                                                                                    onclick="openDeleteModal('<%= u.getId() %>')"
-                                                                                                    title="Xóa">
-                                                                                                    <i
-                                                                                                        class="fas fa-trash-alt"></i>
-                                                                                                </button>
-                                                                                                <% } %>
-                                                                                        </div>
-                                                                                    </td>
+                                                                    <div class="table-responsive">
+                                                                        <table id="userTable">
+                                                                            <thead>
+                                                                                <tr>
+                                                                                    <th>Thông tin cơ bản</th>
+                                                                                    <th>Liên hệ</th>
+                                                                                    <th>Vai trò</th>
+                                                                                    <th>Trạng thái</th>
+                                                                                    <th style="text-align: right;">Hành
+                                                                                        động</th>
                                                                                 </tr>
-                                                                                <% } } else { %>
-                                                                                    <tr>
-                                                                                        <td colspan="5"
-                                                                                            style="text-align: center; color: #999; padding: 40px;">
-                                                                                            <i class="fas fa-users-slash"
-                                                                                                style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
-                                                                                            Không tìm thấy người dùng
-                                                                                            nào.
+                                                                            </thead>
+                                                                            <tbody>
+                                                                                <% if (users !=null && !users.isEmpty())
+                                                                                    { for (User u : users) { String
+                                                                                    roleCode=(u.getRole() !=null) ?
+                                                                                    u.getRole().getCode() : "" ; String
+                                                                                    roleClass="badge-staff" ;
+                                                                                    if("ADMIN".equals(roleCode))
+                                                                                    roleClass="badge-admin" ; else
+                                                                                    if("OWNER".equals(roleCode))
+                                                                                    roleClass="badge-resident" ; %>
+                                                                                    <tr class="user-row"
+                                                                                        data-filtered="true">
+                                                                                        <td>
+                                                                                            <div class="user-meta">
+                                                                                                <span class="user-name">
+                                                                                                    <%= u.getFullName()
+                                                                                                        %>
+                                                                                                </span>
+                                                                                                <span class="user-un">@
+                                                                                                    <%= u.getUsername()
+                                                                                                        %></span>
+                                                                                            </div>
+                                                                                        </td>
+                                                                                        <td>
+                                                                                            <div
+                                                                                                style="font-size: 0.85rem;">
+                                                                                                <i class="fas fa-phone-alt"
+                                                                                                    style="width:15px; color:#aaa"></i>
+                                                                                                <%= u.getPhone() !=null
+                                                                                                    ? u.getPhone()
+                                                                                                    : "N/A" %>
+                                                                                            </div>
+                                                                                            <div
+                                                                                                style="font-size: 0.85rem;">
+                                                                                                <i class="fas fa-envelope"
+                                                                                                    style="width:15px; color:#aaa"></i>
+                                                                                                <%= u.getEmail() !=null
+                                                                                                    ? u.getEmail()
+                                                                                                    : "N/A" %>
+                                                                                            </div>
+                                                                                        </td>
+                                                                                        <td>
+                                                                                            <span
+                                                                                                class="badge <%= roleClass %>">
+                                                                                                <%= (u.getRole() !=null)
+                                                                                                    ?
+                                                                                                    u.getRole().getName()
+                                                                                                    : "Chưa rõ" %>
+                                                                                            </span>
+                                                                                        </td>
+                                                                                        <td>
+                                                                                            <a href="<%= ctx %>/admin/users?action=toggleStatus&id=<%= u.getId() %>"
+                                                                                                class="status-pill <%= u.isActive() ? "
+                                                                                                status-active"
+                                                                                                : "status-inactive" %>">
+                                                                                                <span
+                                                                                                    style="height: 6px; width: 6px; border-radius: 50%; background: currentColor; margin-right: 8px;"></span>
+                                                                                                <%= u.isActive()
+                                                                                                    ? "Hoạt động"
+                                                                                                    : "Đã khóa" %>
+                                                                                            </a>
+                                                                                        </td>
+                                                                                        <td>
+                                                                                            <div
+                                                                                                style="display: flex; justify-content: flex-end;">
+                                                                                                <button
+                                                                                                    class="btn btn-edit btn-edit-trigger"
+                                                                                                    data-id="<%= u.getId() %>"
+                                                                                                    data-username="<%= u.getUsername() %>"
+                                                                                                    data-fullname="<%= u.getFullName() %>"
+                                                                                                    data-phone="<%= u.getPhone() != null ? u.getPhone() : "" %>"
+                                                                                                    data-email="<%= u.getEmail() != null ? u.getEmail() : "" %>"
+                                                                                                    data-roleid="<%= (u.getRole() != null) ? u.getRole().getId() : "" %>"
+                                                                                                    data-active="<%= u.isActive() %>"
+                                                                                                    title="Chỉnh sửa">
+                                                                                                    <i
+                                                                                                        class="fas fa-pen"></i>
+                                                                                                </button>
+                                                                                                <% if (currentUser==null
+                                                                                                    || u.getId()
+                                                                                                    !=currentUser.getId())
+                                                                                                    { %>
+                                                                                                    <button
+                                                                                                        type="button"
+                                                                                                        class="btn btn-delete"
+                                                                                                        onclick="openDeleteModal('<%= u.getId() %>')"
+                                                                                                        title="Xóa">
+                                                                                                        <i
+                                                                                                            class="fas fa-trash-alt"></i>
+                                                                                                    </button>
+                                                                                                    <% } %>
+                                                                                            </div>
                                                                                         </td>
                                                                                     </tr>
-                                                                                    <% } %>
-                                                                        </tbody>
-                                                                    </table>
-
-                                                                    <jsp:include
-                                                                        page="/WEB-INF/jsp/common/pagination.jsp" />
+                                                                                    <% } } else { %>
+                                                                                        <tr>
+                                                                                            <td colspan="5"
+                                                                                                style="text-align: center; color: #999; padding: 40px;">
+                                                                                                Không tìm thấy người
+                                                                                                dùng nào.</td>
+                                                                                        </tr>
+                                                                                        <% } %>
+                                                                            </tbody>
+                                                                        </table>
+                                                                        <jsp:include
+                                                                            page="/WEB-INF/jsp/common/pagination.jsp" />
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Modal Thêm / Sửa -->
-                                    <div id="userModal" class="modal">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h3 id="modalTitle"><i class="fas fa-user-plus"
-                                                        style="color:var(--primary-color); margin-right:8px;"></i> Thêm
-                                                    tài khoản</h3>
-                                                <button class="modal-close" onclick="closeModal()">&times;</button>
                                             </div>
-                                            <form method="post" action="<%= ctx %>/admin/users">
-                                                <input type="hidden" name="action" id="formAction" value="add">
-                                                <input type="hidden" name="id" id="userId">
+                                        </div>
 
-                                                <div class="form-grid">
-                                                    <div class="form-group">
-                                                        <label><i class="fas fa-user-circle"></i>Tên đăng nhập *</label>
-                                                        <input type="text" name="username" id="userName" required
-                                                            placeholder="nva_01">
-                                                    </div>
-                                                    <div class="form-group" id="pwdGroup">
-                                                        <label><i class="fas fa-lock"></i>Mật khẩu *</label>
-                                                        <input type="password" name="password" id="userPwd"
-                                                            placeholder="••••••••">
-                                                    </div>
-                                                    <div class="form-group full">
-                                                        <label><i class="fas fa-address-card"></i>Họ và tên *</label>
-                                                        <input type="text" name="fullName" id="userFullName" required
-                                                            placeholder="Nguyễn Văn A">
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label><i class="fas fa-phone"></i>Số điện thoại *</label>
-                                                        <input type="text" name="phone" id="userPhone"
-                                                            placeholder="09xxxxxxxx" required>
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label><i class="fas fa-envelope"></i>Email</label>
-                                                        <input type="email" name="email" id="userEmail"
-                                                            placeholder="email@vi-du.com">
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label><i class="fas fa-shield-alt"></i>Quyền hạn *</label>
-                                                        <select name="roleId" id="userRoleId" required>
-                                                            <% if (roles !=null) { for (Role r : roles) { %>
-                                                                <option value="<%= r.getId() %>">
-                                                                    <%= r.getName() %>
-                                                                </option>
-                                                                <% } } %>
-                                                        </select>
-                                                    </div>
-                                                    <div class="form-group"
-                                                        style="justify-content: flex-end; padding-top: 20px;">
-                                                        <label
-                                                            style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500;">
-                                                            <input type="checkbox" name="active" id="userActive"
-                                                                value="true" checked style="width: 16px; height: 16px;">
-                                                            Tài khoản hoạt động
-                                                        </label>
-                                                    </div>
-                                                </div>
-
+                                        <div id="userModal" class="modal">
+                                            <div class="modal-content">
                                                 <div
-                                                    style="margin-top: 25px; display: flex; gap: 10px; justify-content: flex-end;">
-                                                    <button type="button" class="btn"
-                                                        style="background:#eee; color:#555;" onclick="closeModal()">Hủy
-                                                        bỏ</button>
-                                                    <button type="submit" class="btn btn-primary" id="btnSubmit">
-                                                        <i class="fas fa-save"></i> Lưu dữ liệu
-                                                    </button>
+                                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                                    <h2 id="modalTitle"
+                                                        style="margin:0; color: var(--dark); font-size: 1.4rem;">Thêm
+                                                        tài khoản</h2>
+                                                    <button onclick="closeModal()"
+                                                        style="background:none; border:none; font-size: 1.5rem; cursor:pointer; color:#999;">&times;</button>
                                                 </div>
-                                            </form>
-                                        </div>
-                                    </div>
 
-                                    <!-- Modal Xóa -->
-                                    <div id="deleteModal" class="modal">
-                                        <div class="modal-content" style="width: 400px;">
-                                            <div class="modal-header">
-                                                <h3><i class="fas fa-exclamation-triangle"
-                                                        style="color:var(--danger); margin-right:8px;"></i>Xác nhận xóa
-                                                </h3>
-                                                <button class="modal-close"
-                                                    onclick="closeDeleteModal()">&times;</button>
+                                                <form method="post" action="<%= ctx %>/admin/users">
+                                                    <input type="hidden" name="action" id="formAction" value="add">
+                                                    <input type="hidden" name="id" id="userId">
+
+                                                    <div class="form-grid">
+                                                        <div class="form-group">
+                                                            <label><i class="fas fa-user-circle"></i> Tên đăng nhập
+                                                                *</label>
+                                                            <input type="text" name="username" id="userName" required
+                                                                placeholder="nva_01">
+                                                        </div>
+                                                        <div class="form-group" id="pwdGroup">
+                                                            <label><i class="fas fa-lock"></i> Mật khẩu *</label>
+                                                            <input type="password" name="password" id="userPwd"
+                                                                placeholder="••••••••">
+                                                        </div>
+                                                        <div class="form-group full">
+                                                            <label><i class="fas fa-address-card"></i> Họ và tên
+                                                                *</label>
+                                                            <input type="text" name="fullName" id="userFullName"
+                                                                required placeholder="Nguyễn Văn A">
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label><i class="fas fa-phone"></i> Số điện thoại</label>
+                                                            <input type="text" name="phone" id="userPhone"
+                                                                placeholder="09xxxxxxxx" pattern="[0-9]{10}"
+                                                                maxlength="10"
+                                                                title="Số điện thoại phải có đúng 10 chữ số">
+                                                            <span id="phoneError"
+                                                                style="color:#e74c3c; font-size:0.8rem; display:none;"><i
+                                                                    class="fas fa-exclamation-circle"></i> Số điện thoại
+                                                                phải có đúng 10 chữ số!</span>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label><i class="fas fa-envelope"></i> Email</label>
+                                                            <input type="email" name="email" id="userEmail"
+                                                                placeholder="email@vi-du.com">
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label><i class="fas fa-shield-alt"></i> Quyền hạn *</label>
+                                                            <select name="roleId" id="userRoleId" required>
+                                                                <% if (roles !=null) { for (Role r : roles) { %>
+                                                                    <option value="<%= r.getId() %>">
+                                                                        <%= r.getName() %>
+                                                                    </option>
+                                                                    <% } } %>
+                                                            </select>
+                                                        </div>
+                                                        <div class="form-group"
+                                                            style="justify-content: center; padding-top: 25px;">
+                                                            <label
+                                                                style="display: flex; align-items: center; cursor: pointer; font-weight: 500;">
+                                                                <input type="checkbox" name="active" id="userActive"
+                                                                    value="true" checked
+                                                                    style="width: 18px; height: 18px; margin-right: 10px;">
+                                                                Trạng thái hoạt động
+                                                            </label>
+                                                        </div>
+                                                    </div>
+
+                                                    <div
+                                                        style="margin-top:35px; display: flex; gap: 12px; justify-content: flex-end;">
+                                                        <button type="button" class="btn"
+                                                            style="padding: 10px 25px; background: #eee; color: #666;"
+                                                            onclick="closeModal()">Hủy bỏ</button>
+                                                        <button type="button" class="btn btn-primary"
+                                                            style="padding: 10px 35px;" onclick="submitUserForm()">
+                                                            <i class="fas fa-save" style="margin-right: 8px;"></i> Lưu
+                                                            dữ liệu
+                                                        </button>
+                                                    </div>
+                                                </form>
                                             </div>
-                                            <p style="color:#555; line-height:1.6; margin: 0 0 20px 0;">
-                                                Bạn có chắc chắn muốn xóa tài khoản này? Hành động này không thể hoàn
-                                                tác.
-                                            </p>
-                                            <form method="post" action="<%= ctx %>/admin/users">
-                                                <input type="hidden" name="action" value="delete">
-                                                <input type="hidden" name="id" id="deleteUserId">
-                                                <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                                                    <button type="button" class="btn"
-                                                        style="background:#eee; padding:8px 20px;"
-                                                        onclick="closeDeleteModal()">Hủy</button>
-                                                    <button type="submit" class="btn"
-                                                        style="background:var(--danger); color:white; padding:8px 20px;">
-                                                        <i class="fas fa-trash-alt"></i> Xác nhận xóa
-                                                    </button>
-                                                </div>
-                                            </form>
                                         </div>
-                                    </div>
 
-                                    <script>
-                                        const userModal = document.getElementById('userModal');
-                                        const deleteModal = document.getElementById('deleteModal');
+                                        <div id="deleteModal" class="modal">
+                                            <div class="modal-content" style="width:400px;">
+                                                <h3
+                                                    style="margin-top:0;color:var(--dark); display:flex;align-items:center;">
+                                                    <i class="fas fa-exclamation-triangle"
+                                                        style="color:var(--danger);margin-right:12px;font-size:1.5rem;"></i>
+                                                    Xác nhận xóa
+                                                </h3>
 
-                                        function openAddModal() {
-                                            document.getElementById('modalTitle').innerHTML = '<i class="fas fa-user-plus" style="color:var(--primary-color);margin-right:8px;"></i> Thêm tài khoản mới';
-                                            document.getElementById('formAction').value = 'add';
-                                            document.getElementById('userId').value = '';
-                                            document.getElementById('userName').value = '';
-                                            document.getElementById('userName').disabled = false;
-                                            document.getElementById('userFullName').value = '';
-                                            document.getElementById('userPhone').value = '';
-                                            document.getElementById('userEmail').value = '';
-                                            document.getElementById('userPwd').required = true;
-                                            document.getElementById('pwdGroup').style.display = 'flex';
-                                            userModal.style.display = 'block';
-                                        }
+                                                <p style="color:#555;line-height:1.5;margin:15px 0 25px 0;">
+                                                    Bạn có chắc chắn muốn xóa tài khoản này?
+                                                </p>
 
-                                        function closeModal() { userModal.style.display = 'none'; }
-                                        function closeDeleteModal() { deleteModal.style.display = 'none'; }
+                                                <form method="post" action="<%= ctx %>/admin/users">
+                                                    <input type="hidden" name="action" value="delete">
+                                                    <input type="hidden" name="id" id="deleteUserId">
 
-                                        document.addEventListener('click', function (e) {
-                                            const btn = e.target.closest('.btn-edit-trigger');
-                                            if (!btn) return;
-                                            const d = btn.dataset;
-                                            document.getElementById('modalTitle').innerHTML = '<i class="fas fa-user-edit" style="color:var(--primary-color);margin-right:8px;"></i> Cập nhật tài khoản';
-                                            document.getElementById('formAction').value = 'edit';
-                                            document.getElementById('userId').value = d.id;
-                                            document.getElementById('userName').value = d.username;
-                                            document.getElementById('userName').disabled = true;
-                                            document.getElementById('userFullName').value = d.fullname;
-                                            document.getElementById('userPhone').value = d.phone;
-                                            document.getElementById('userEmail').value = d.email;
-                                            document.getElementById('userRoleId').value = d.roleid;
-                                            document.getElementById('userActive').checked = d.active === 'true';
-                                            document.getElementById('userPwd').required = false;
-                                            document.getElementById('pwdGroup').style.display = 'none';
-                                            userModal.style.display = 'block';
-                                        });
+                                                    <div style="display:flex;justify-content:flex-end;gap:10px;">
+                                                        <button type="button" class="btn"
+                                                            style="background:#eee;padding:10px 20px;"
+                                                            onclick="closeDeleteModal()">Hủy</button>
 
-                                        function openDeleteModal(userId) {
-                                            document.getElementById('deleteUserId').value = userId;
-                                            deleteModal.style.display = 'block';
-                                        }
+                                                        <button type="submit" class="btn"
+                                                            style="background:var(--danger);color:white;padding:10px 25px;">
+                                                            Xác nhận xóa
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
 
-                                        window.onclick = function (e) {
-                                            if (e.target === userModal) closeModal();
-                                            if (e.target === deleteModal) closeDeleteModal();
-                                        };
+                                        <script>
+                                            const userModal = document.getElementById('userModal');
+                                            const deleteModal = document.getElementById('deleteModal');
+                                            const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
 
-                                        function filterTable() {
-                                            const input = document.getElementById('userSearch').value.trim().toLowerCase();
-                                            document.querySelectorAll('#userTable tbody tr.user-row').forEach(row => {
-                                                row.setAttribute('data-filtered', row.textContent.toLowerCase().includes(input) ? 'true' : 'false');
+                                            function openAddModal() {
+                                                document.getElementById('modalTitle').innerText = "Thêm tài khoản mới";
+                                                document.getElementById('formAction').value = "add";
+                                                document.getElementById('userId').value = "";
+                                                document.getElementById('userName').value = "";
+                                                document.getElementById('userName').disabled = false;
+                                                document.getElementById('userFullName').value = "";
+                                                document.getElementById('userPhone').value = "";
+                                                document.getElementById('userEmail').value = "";
+                                                document.getElementById('userPwd').required = true;
+                                                document.getElementById('pwdGroup').style.display = "flex";
+                                                userModal.classList.add('show');
+                                            }
+
+                                            function closeModal() {
+                                                userModal.classList.remove('show');
+                                                document.getElementById('phoneError').style.display = 'none';
+                                            }
+
+                                            function submitUserForm() {
+                                                const phone = document.getElementById('userPhone').value.trim();
+                                                const phoneErr = document.getElementById('phoneError');
+                                                if (phone !== '' && !/^[0-9]{10}$/.test(phone)) {
+                                                    phoneErr.style.display = 'block';
+                                                    document.getElementById('userPhone').focus();
+                                                    return;
+                                                }
+                                                phoneErr.style.display = 'none';
+                                                document.getElementById('userPhone').closest('form').submit();
+                                            }
+                                            function closeDeleteModal() {
+                                                deleteModal.classList.remove('show');
+                                            }
+
+                                            // Sửa lỗi: Lắng nghe sự kiện click cho các nút edit (kể cả khi tạo mới)
+                                            document.addEventListener('click', function (e) {
+                                                const btn = e.target.closest('.btn-edit-trigger');
+                                                if (btn) {
+                                                    const d = btn.dataset;
+                                                    document.getElementById('modalTitle').innerText = "Cập nhật tài khoản";
+                                                    document.getElementById('formAction').value = "edit";
+                                                    document.getElementById('userId').value = d.id;
+                                                    document.getElementById('userName').value = d.username;
+                                                    document.getElementById('userName').disabled = true;
+                                                    document.getElementById('userFullName').value = d.fullname;
+                                                    document.getElementById('userPhone').value = d.phone;
+                                                    document.getElementById('userEmail').value = d.email;
+                                                    document.getElementById('userRoleId').value = d.roleid;
+                                                    document.getElementById('userActive').checked = d.active === 'true';
+
+                                                    document.getElementById('userPwd').required = false;
+                                                    document.getElementById('pwdGroup').style.display = "none";
+                                                    userModal.classList.add('show');
+                                                }
                                             });
-                                            if (typeof currentPg !== 'undefined') currentPg = 1;
-                                            if (typeof initPagination === 'function') initPagination();
-                                        }
 
-                                        window.addEventListener('DOMContentLoaded', () => {
-                                            if (typeof initPagination === 'function') initPagination();
-                                        });
-                                    </script>
+                                            function openDeleteModal(userId) {
+                                                document.getElementById("deleteUserId").value = userId;
+                                                deleteModal.classList.add('show');
+                                            }
+
+                                            window.onclick = function (e) {
+                                                if (e.target === userModal)
+                                                    closeModal();
+                                                if (e.target === deleteModal)
+                                                    closeDeleteModal();
+                                            };
+                                            function filterTable() {
+                                                const input = document.getElementById("userSearch").value.trim().toLowerCase();
+                                                const rows = document.querySelectorAll("#userTable tbody tr.user-row");
+
+                                                rows.forEach(row => {
+                                                    const text = row.textContent.toLowerCase();
+                                                    row.setAttribute("data-filtered", text.includes(input) ? "true" : "false");
+                                                });
+
+                                                currentPg = 1;
+                                                initPagination();
+                                            }
+                                        </script>
+
                                 </body>
 
                                 </html>
