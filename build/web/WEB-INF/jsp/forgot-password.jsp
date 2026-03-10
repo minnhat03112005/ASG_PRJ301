@@ -17,7 +17,7 @@
                 display: flex;
                 justify-content: center;
                 align-items: center;
-                background: url("../../../images/apartment.jpg") no-repeat center center fixed;
+                background: url("images/apartment.jpg") no-repeat center center fixed;
                 background-size: cover;
             }
 
