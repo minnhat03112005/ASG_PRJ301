@@ -18,8 +18,14 @@
                 display: flex;
                 justify-content: center;
                 align-items: center;
+<<<<<<< HEAD
+                background: url("../../../images/apartment.jpg") no-repeat center center fixed;
+                background-size: cover;
+                padding: 30px 0;
+=======
                 background: url("images/apartment.jpg") no-repeat center center fixed;
                 background-size: cover;
+>>>>>>> 9757fcf2646d430f82dbb360ca503eb92ca569c8
             }
 
             .overlay {
