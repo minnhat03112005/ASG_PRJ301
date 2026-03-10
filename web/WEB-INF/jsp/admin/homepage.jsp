@@ -1,5 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 3e36dc487d9aab5a7baddf1ecb80dae6b4c6ec68
     <%@ page import="com.chungcu.model.User" %>
         <%@ page import="java.util.List" %>
             <% String ctx=request.getContextPath(); User currentUser=(User) session.getAttribute("currentUser"); Integer
@@ -309,6 +312,9 @@
                         </div>
                     </body>
 
+<<<<<<< HEAD
+                    </html>
+=======
                     </html>
 =======
 <%@ page import="com.chungcu.model.User" %>
@@ -622,3 +628,4 @@
 
 </html>
 >>>>>>> 9757fcf2646d430f82dbb360ca503eb92ca569c8
+>>>>>>> 3e36dc487d9aab5a7baddf1ecb80dae6b4c6ec68

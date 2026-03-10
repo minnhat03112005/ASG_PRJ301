@@ -206,6 +206,9 @@
     <ul class="sidebar-menu">
 
 <<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 3e36dc487d9aab5a7baddf1ecb80dae6b4c6ec68
         <li class="menu-header menu-text">Cá nhân</li>
         <li>
             <a href="<%= currentPath %>/common/profile">
@@ -238,6 +241,8 @@
 
     <%-- OWNER - RESIDENT --%>
     <% if ("OWNER".equals(role) || "TENANT_REP".equals(role)) { %>
+<<<<<<< HEAD
+=======
 =======
         <%-- ADMIN --%>
         <% if ("ADMIN".equals(role)) { %>
@@ -263,6 +268,7 @@
         <%-- OWNER - RESIDENT --%>
         <% if ("OWNER".equals(role) || "TENANT_REP".equals(role)) { %>
 >>>>>>> 9757fcf2646d430f82dbb360ca503eb92ca569c8
+>>>>>>> 3e36dc487d9aab5a7baddf1ecb80dae6b4c6ec68
         <li class="menu-header menu-text">Cư dân</li>
         <li><a href="<%= currentPath %>/resident/bills"><i class="fas fa-receipt"></i><span class="menu-text">Chi tiết Phí hàng tháng</span></a></li>
         <li><a href="<%= currentPath %>/resident/registrations"><i class="fas fa-truck-loading"></i><span class="menu-text">Đăng ký Chuyển đồ/Xe</span></a></li>
@@ -270,8 +276,12 @@
 <<<<<<< HEAD
     <% } %>
 =======
+<<<<<<< HEAD
+    <% } %>
+=======
                     <% } %>
 >>>>>>> 9757fcf2646d430f82dbb360ca503eb92ca569c8
+>>>>>>> 3e36dc487d9aab5a7baddf1ecb80dae6b4c6ec68
 
         <li class="logout-btn">
             <a href="<%= currentPath %>/logout" style="color:#e74c3c;">
@@ -288,8 +298,12 @@
 <<<<<<< HEAD
         document.querySelector(".sidebar").classList.toggle("collapsed");
 =======
+<<<<<<< HEAD
+        document.querySelector(".sidebar").classList.toggle("collapsed");
+=======
         const sidebar = document.querySelector(".sidebar");
         sidebar.classList.toggle("collapsed");
 >>>>>>> 9757fcf2646d430f82dbb360ca503eb92ca569c8
+>>>>>>> 3e36dc487d9aab5a7baddf1ecb80dae6b4c6ec68
     }
 </script>
