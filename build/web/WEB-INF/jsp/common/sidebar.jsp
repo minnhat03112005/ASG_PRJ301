@@ -205,40 +205,6 @@
 
     <ul class="sidebar-menu">
 
-<<<<<<< HEAD
-        <li class="menu-header menu-text">Cá nhân</li>
-        <li>
-            <a href="<%= currentPath %>/common/profile">
-                <i class="fas fa-user-edit"></i>
-                <span class="menu-text">Thông tin cá nhân</span>
-            </a>
-        </li>
-
-    <%-- ADMIN --%>
-    <% if ("ADMIN".equals(role)) { %>
-            <li class="menu-header menu-text">Hệ thống</li>
-            <li><a href="<%= currentPath %>/admin/homepage"><i class="fas fa-chart-line"></i><span class="menu-text">Trang chủ</span></a></li>
-            <li><a href="<%= currentPath %>/admin/users"><i class="fas fa-users-cog"></i><span class="menu-text">Quản lý người dùng</span></a></li>
-        <% } %>
-
-    <%-- MANAGEMENT --%>
-    <% if ("MANAGEMENT".equals(role) || "ADMIN".equals(role)) { %>
-        <li class="menu-header menu-text">Ban Quản Lý</li>
-        <li><a href="<%= currentPath %>/management/apartments"><i class="fas fa-city"></i><span class="menu-text">Quản lý Căn hộ</span></a></li>
-        <li><a href="<%= currentPath %>/management/residents"><i class="fas fa-users"></i><span class="menu-text">Thông tin Chủ hộ / Cho thuê</span></a></li>
-        <li><a href="<%= currentPath %>/management/requests"><i class="fas fa-tasks"></i><span class="menu-text">Quản lý Yêu cầu</span></a></li>
-        <li><a href="<%= currentPath %>/management/bills"><i class="fas fa-file-invoice-dollar"></i><span class="menu-text">Quản lý Hóa đơn</span></a></li>
-    <% } %>
-
-    <%-- STAFF --%>
-    <% if ("STAFF".equals(role)) { %>
-        <li class="menu-header menu-text">Công việc</li>
-        <li><a href="<%= currentPath %>/staff/tasks"><i class="fas fa-tools"></i><span class="menu-text">Việc cần xử lý</span></a></li>
-    <% } %>
-
-    <%-- OWNER - RESIDENT --%>
-    <% if ("OWNER".equals(role) || "TENANT_REP".equals(role)) { %>
-=======
         <%-- ADMIN --%>
         <% if ("ADMIN".equals(role)) { %>
         <li class="menu-header menu-text">Hệ thống</li>
@@ -262,16 +228,11 @@
 
         <%-- OWNER - RESIDENT --%>
         <% if ("OWNER".equals(role) || "TENANT_REP".equals(role)) { %>
->>>>>>> 9757fcf2646d430f82dbb360ca503eb92ca569c8
         <li class="menu-header menu-text">Cư dân</li>
         <li><a href="<%= currentPath %>/resident/bills"><i class="fas fa-receipt"></i><span class="menu-text">Chi tiết Phí hàng tháng</span></a></li>
         <li><a href="<%= currentPath %>/resident/registrations"><i class="fas fa-truck-loading"></i><span class="menu-text">Đăng ký Chuyển đồ/Xe</span></a></li>
         <li><a href="<%= currentPath %>/resident/requests"><i class="fas fa-comment-dots"></i><span class="menu-text">Gửi Yêu cầu sửa chữa</span></a></li>
-<<<<<<< HEAD
-    <% } %>
-=======
                     <% } %>
->>>>>>> 9757fcf2646d430f82dbb360ca503eb92ca569c8
 
         <li class="logout-btn">
             <a href="<%= currentPath %>/logout" style="color:#e74c3c;">
@@ -285,11 +246,7 @@
 
 <script>
     function toggleSidebar() {
-<<<<<<< HEAD
-        document.querySelector(".sidebar").classList.toggle("collapsed");
-=======
         const sidebar = document.querySelector(".sidebar");
         sidebar.classList.toggle("collapsed");
->>>>>>> 9757fcf2646d430f82dbb360ca503eb92ca569c8
     }
 </script>

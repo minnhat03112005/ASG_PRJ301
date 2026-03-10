@@ -17,15 +17,7 @@
                 display: flex;
                 justify-content: center;
                 align-items: center;
-<<<<<<< HEAD
-                background: url("../../../images/apartment.jpg") no-repeat center center fixed;
-=======
-<<<<<<< HEAD
-                background: url("../../../images/apartment.jpg") no-repeat center center fixed;
-=======
                 background: url("images/apartment.jpg") no-repeat center center fixed;
->>>>>>> 9757fcf2646d430f82dbb360ca503eb92ca569c8
->>>>>>> 3e36dc487d9aab5a7baddf1ecb80dae6b4c6ec68
                 background-size: cover;
             }
 

@@ -4,22 +4,6 @@
     String contextPath = request.getContextPath();
     User currentUser = (User) session.getAttribute("currentUser");
 %>
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> 3e36dc487d9aab5a7baddf1ecb80dae6b4c6ec68
-<header style="background:#2c3e50;color:white;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;">
-    <a href="<%= contextPath %>/" style="color:white;text-decoration:none;font-weight:bold;">Quản lý chung cư</a>
-    <nav>
-        <% if (currentUser != null) { %>
-            <span style="margin-right:15px;">Xin chào, <%= currentUser.getFullName() %></span>
-            <a href="<%= contextPath %>/logout" style="color:#ecf0f1;text-decoration:none;">Đăng xuất</a>
-        <% } %>
-    </nav>
-</header>
-<<<<<<< HEAD
-=======
-=======
 
 <style>
     :root {
@@ -81,5 +65,3 @@
     </div>
 
 </header>
->>>>>>> 9757fcf2646d430f82dbb360ca503eb92ca569c8
->>>>>>> 3e36dc487d9aab5a7baddf1ecb80dae6b4c6ec68
