@@ -13,7 +13,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
 
-@WebServlet(name = "ResidentInfoServlet", urlPatterns = {"/management/residents"})
+@WebServlet(name = "ResidentInfoServlet", urlPatterns = {"/management/resident-info"})
 public class ResidentInfoServlet extends HttpServlet {
 
     private final ApartmentDAO apartmentDAO = new ApartmentDAO();
