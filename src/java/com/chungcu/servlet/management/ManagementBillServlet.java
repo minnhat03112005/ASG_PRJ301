@@ -31,7 +31,7 @@ public class ManagementBillServlet extends HttpServlet {
             request.setAttribute("bills",      bills);
             request.setAttribute("apartments", apartments);
         } catch (SQLException e) {
-            request.setAttribute("error", "Loi tai du lieu: " + e.getMessage());
+            request.setAttribute("error", "Lỗi tải dữ liệu: " + e.getMessage());
         }
         request.getRequestDispatcher("/WEB-INF/jsp/management/bills.jsp").forward(request, response);
     }
@@ -46,13 +46,27 @@ public class ManagementBillServlet extends HttpServlet {
 
         try {
             if ("markPaid".equals(action)) {
-                // Chi can update status, khong can load gi ca
                 int id = Integer.parseInt(request.getParameter("id").trim());
                 billDAO.updateStatus(id, "Đã thanh toán");
                 response.sendRedirect(ctx + "/management/bills?msg=" + enc("Thu tiền hóa đơn thành công!"));
 
+            } else if ("delete".equals(action)) {
+                int id = Integer.parseInt(request.getParameter("id").trim());
+                MonthlyBill b = billDAO.findById(id);
+                if (b == null) {
+                    response.sendRedirect(ctx + "/management/bills?err=" + enc("Hóa đơn không tồn tại!"));
+                    return;
+                }
+                String st = b.getStatus();
+                boolean isPaid = st != null && (st.startsWith("Da") || st.startsWith("Đã"));
+                if (!isPaid) {
+                    response.sendRedirect(ctx + "/management/bills?err=" + enc("Chỉ xóa hóa đơn đã thanh toán!"));
+                    return;
+                }
+                billDAO.delete(id);
+                response.sendRedirect(ctx + "/management/bills?msg=" + enc("Xóa hóa đơn thành công!"));
+
             } else if ("create".equals(action)) {
-                // Doc tham so tu form
                 int        apartmentId = Integer.parseInt(request.getParameter("apartment_id").trim());
                 int        month       = Integer.parseInt(request.getParameter("month").trim());
                 int        year        = Integer.parseInt(request.getParameter("year").trim());
@@ -62,13 +76,11 @@ public class ManagementBillServlet extends HttpServlet {
                 BigDecimal parkingFee  = parseDec(request.getParameter("parking_fee"));
                 BigDecimal total       = serviceFee.add(waterFee).add(parkingFee);
 
-                // Kiem tra hoa don da ton tai chua
                 if (billDAO.existsBill(apartmentId, month, year)) {
                     response.sendRedirect(ctx + "/management/bills?err=" + enc("Hóa đơn tháng " + month + "/" + year + " cho phòng này đã tồn tại!"));
                     return;
                 }
 
-                // Dung insertDirect - khong can goi apartmentDAO.findById()
                 billDAO.insertDirect(apartmentId, month, year, serviceFee, waterFee, waterUsage, parkingFee, total, "Chưa thanh toán");
                 response.sendRedirect(ctx + "/management/bills?msg=" + enc("Tạo hóa đơn thành công!"));
 

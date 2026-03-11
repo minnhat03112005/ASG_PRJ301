@@ -1,749 +1,604 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="java.util.List" %>
+<%@ page import="java.util.ArrayList" %>
 <%@ page import="com.chungcu.model.Apartment" %>
 <%@ page import="com.chungcu.model.Resident" %>
-<%
-    String ctx = request.getContextPath();
-    List<Apartment> apartments = (List<Apartment>) request.getAttribute("apartments");
-    String error = (String) request.getAttribute("error");
-
-    // Tách hai danh sách: căn hộ thường và căn hộ cho thuê
-    List<Apartment> ownedList = new java.util.ArrayList<>();
-    List<Apartment> rentedList = new java.util.ArrayList<>();
-    if (apartments != null) {
-        for (Apartment a : apartments) {
-            if (a.isRented()) {
-                rentedList.add(a);
-            } else {
-                ownedList.add(a);
-            }
-        }
+<%@ page isELIgnored="true" %>
+<%! public String getResidentsHtml(List<Resident> residents) {
+    if (residents == null || residents.isEmpty()) {
+    return "<span class='empty-text'>Chưa có cư dân</span>";
     }
+    StringBuilder sb = new StringBuilder("<div class='member-list'>");
+        for (Resident r : residents) {
+        String name = r.getFullName() != null ? r.getFullName() : "N/A";
+        String rel = r.getRelationship() != null ? r.getRelationship() : "";
+        sb.append("<div class='member-item'>")
+            .append("<i class='fas fa-user'></i> ")
+            .append("<div>")
+                .append("<div class='member-name'>").append(name.replace("`",
+                    "\\`").replace("$", "\\$")).append("</div>")
+                .append("<div class='member-meta'>").append(rel.replace("`", "\\`").replace("$",
+                    "\\$")).append("</div>")
+                .append("</div>")
+            .append("</div>");
+        }
+        sb.append("</div>");
+    return sb.toString();
+    }
+
+    public String escapeJs(String str) {
+    if (str == null) return "";
+    return str.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "").replace("\r", "");
+    }
+%>
+<% String ctx=request.getContextPath(); List<Apartment> apartments = (List<Apartment>)
+        request.getAttribute("apartments");
+        String error = (String) request.getAttribute("error");
+
+        List<Apartment> ownedList = new ArrayList<>();
+                List<Apartment> rentedList = new ArrayList<>();
+
+                        if (apartments != null) {
+                        for (Apartment a : apartments) {
+                        if (a.isRented()) {
+                        rentedList.add(a);
+                        } else {
+                        ownedList.add(a);
+                        }
+                        }
+                        }
+
+                        int totalMembers = 0;
+                        if (apartments != null) {
+                        for (Apartment a : apartments) {
+                        if (a.getResidents() != null) {
+                        totalMembers += a.getResidents().size();
+                        }
+                        }
+                        }
 %>
 <!DOCTYPE html>
 <html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thông tin Chủ hộ & Cho thuê | Apartment Pro</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        :root {
-            --primary:   #16a085;
-            --owner-color: #1565c0;
-            --tenant-color: #e65100;
-            --dark:       #2c3e50;
-            --success:    #27ae60;
-            --danger:     #e74c3c;
-            --bg:         #f0f4f8;
-            --card-shadow: 0 4px 24px rgba(0,0,0,0.08);
-        }
 
-        * { box-sizing: border-box; }
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport"
+              content="width=device-width, initial-scale=1.0">
+        <title>Thông tin Cư dân | Apartment Pro</title>
+        <link rel="stylesheet"
+              href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+        <style>
+            :root {
+                --primary: #3498db;
+                --dark: #2c3e50;
+                --success: #27ae60;
+                --danger: #e74c3c;
+                --bg: #f8f9fa;
+                --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+                --owner-color: #1565c0;
+                --tenant-color: #e65100;
+            }
 
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            margin: 0;
-            background: var(--bg);
-            color: #333;
-        }
+            * {
+                box-sizing: border-box;
+            }
 
-        .app-layout {
-            display: flex;
-            min-height: 100vh;
-        }
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                margin: 0;
+                display: flex;
+                background: var(--bg);
+                min-height: 100vh;
+                color: #333;
+            }
 
-        .main-content {
-            flex: 1;
-            padding: 30px;
-            overflow-x: auto;
-        }
+            .main-content {
+                flex-grow: 1;
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+            }
 
-        .container {
-            max-width: 1400px;
-            margin: auto;
-        }
+            .container {
+                padding: 25px;
+            }
 
-        /* ===== PAGE HEADER ===== */
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 28px;
-            flex-wrap: wrap;
-            gap: 14px;
-        }
+            .alert-danger {
+                background: #fef2f2;
+                border-left: 4px solid var(--danger);
+                padding: 15px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+                color: #991b1b;
+            }
 
-        .page-title {
-            font-size: 1.6rem;
-            font-weight: 700;
-            color: var(--dark);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin: 0;
-        }
+            .stats-bar {
+                display: flex;
+                gap: 16px;
+                margin-bottom: 24px;
+                flex-wrap: wrap;
+            }
 
-        .page-title .icon-circle {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--primary), #0d7a63);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 1.1rem;
-        }
+            .stat-card {
+                background: white;
+                border-radius: 14px;
+                padding: 18px 22px;
+                box-shadow: var(--card-shadow);
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                min-width: 200px;
+                flex: 1;
+                transition: all 0.2s ease;
+                cursor: pointer;
+            }
 
-        /* ===== STATS BAR ===== */
-        .stats-bar {
-            display: flex;
-            gap: 16px;
-            margin-bottom: 28px;
-            flex-wrap: wrap;
-        }
+            .stat-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 22px rgba(0, 0, 0, 0.12);
+            }
 
-        .stat-card {
-            background: white;
-            border-radius: 14px;
-            padding: 18px 24px;
-            box-shadow: var(--card-shadow);
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            min-width: 180px;
-            flex: 1;
-        }
+            .stat-card.active {
+                outline: 2px solid var(--primary);
+                background: #f8fbff;
+            }
 
-        .stat-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.3rem;
-        }
+            .stat-icon {
+                width: 46px;
+                height: 46px;
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.2rem;
+            }
 
-        .stat-icon.blue  { background: #e3f2fd; color: var(--owner-color); }
-        .stat-icon.orange{ background: #fff3e0; color: var(--tenant-color); }
-        .stat-icon.green { background: #e8f5e9; color: var(--success); }
+            .stat-icon.blue {
+                background: #e3f2fd;
+                color: var(--owner-color);
+            }
 
-        .stat-info .number { font-size: 1.8rem; font-weight: 700; color: var(--dark); }
-        .stat-info .label  { font-size: 0.8rem; color: #888; margin-top: 2px; }
+            .stat-icon.orange {
+                background: #fff3e0;
+                color: var(--tenant-color);
+            }
 
-        /* ===== SEARCH + TAB ===== */
-        .toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
+            .stat-icon.green {
+                background: #e8f5e9;
+                color: var(--success);
+            }
 
-        .search-box {
-            position: relative;
-            flex: 1;
-            max-width: 380px;
-        }
+            .stat-info .number {
+                font-size: 1.6rem;
+                font-weight: 700;
+                color: var(--dark);
+                line-height: 1.2;
+            }
 
-        .search-box input {
-            width: 100%;
-            padding: 11px 14px 11px 42px;
-            border-radius: 10px;
-            border: 1px solid #dee2e6;
-            font-size: 0.9rem;
-            outline: none;
-            transition: border-color 0.2s;
-        }
+            .stat-info .label {
+                font-size: 0.82rem;
+                color: #888;
+                margin-top: 2px;
+            }
 
-        .search-box input:focus { border-color: var(--primary); }
+            .card {
+                background: white;
+                padding: 30px;
+                border-radius: 16px;
+                box-shadow: var(--card-shadow);
+            }
 
-        .search-box i {
-            position: absolute;
-            left: 14px;
-            top: 13px;
-            color: #999;
-        }
+            .card-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 30px;
+                gap: 20px;
+                flex-wrap: wrap;
+            }
 
-        .tab-group {
-            display: flex;
-            background: white;
-            border-radius: 10px;
-            padding: 4px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-            gap: 4px;
-        }
+            .page-title {
+                margin: 0;
+                font-size: 1.6rem;
+                font-weight: 700;
+                color: var(--dark);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
 
-        .tab-btn {
-            padding: 9px 20px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 0.85rem;
-            transition: all 0.2s;
-            color: #666;
-            background: transparent;
-        }
+            .page-title i {
+                color: var(--primary);
+            }
 
-        .tab-btn.active {
-            background: var(--primary);
-            color: white;
-            box-shadow: 0 3px 10px rgba(22,160,133,0.35);
-        }
+            .search-box {
+                position: relative;
+                width: 320px;
+                max-width: 100%;
+            }
 
-        /* ===== CARD ===== */
-        .card {
-            background: white;
-            border-radius: 16px;
-            box-shadow: var(--card-shadow);
-            overflow: hidden;
-            margin-bottom: 16px;
-        }
+            .search-box input {
+                width: 100%;
+                padding: 12px 15px 12px 42px;
+                border-radius: 10px;
+                border: 1px solid #dee2e6;
+                outline: none;
+                transition: all 0.2s;
+            }
 
-        .section-title {
-            padding: 20px 24px 0 24px;
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--dark);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+            .search-box input:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            }
 
-        /* ===== TABLE ===== */
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+            .search-box i {
+                position: absolute;
+                left: 15px;
+                top: 14px;
+                color: #999;
+            }
 
-        thead th {
-            padding: 14px 16px;
-            background: #f8fafb;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #888;
-            border-bottom: 2px solid #f0f0f0;
-            text-align: left;
-        }
+            .section-note {
+                margin: -8px 0 20px;
+                color: #6c757d;
+                font-size: 14px;
+            }
 
-        tbody td {
-            padding: 16px;
-            border-bottom: 1px solid #f5f5f5;
-            font-size: 0.9rem;
-            vertical-align: top;
-        }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+            }
 
-        tbody tr:last-child td { border-bottom: none; }
+            th {
+                padding: 15px;
+                background: #fafafa;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                border-bottom: 2px solid #eee;
+                text-align: left;
+                color: #666;
+            }
 
-        tbody tr:hover { background: #fafcfc; }
+            td {
+                padding: 18px 15px;
+                border-bottom: 1px solid #f1f1f1;
+                font-size: 14px;
+                vertical-align: top;
+            }
 
-        /* ===== BADGES ===== */
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 5px 11px;
-            border-radius: 6px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-        }
+            .badge {
+                padding: 4px 10px;
+                border-radius: 6px;
+                font-size: 0.7rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+            }
 
-        .badge-owner  { background: #e3f2fd; color: var(--owner-color); }
-        .badge-tenant { background: #fff3e0; color: var(--tenant-color); }
-        .badge-rented { background: #fce4ec; color: #c62828; }
-        .badge-own    { background: #e8f5e9; color: #2e7d32; }
+            .badge-owner {
+                background: #e3f2fd;
+                color: var(--owner-color);
+            }
 
-        /* ===== USER INFO BLOCK ===== */
-        .user-block {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-        }
+            .badge-tenant {
+                background: #fff3e0;
+                color: var(--tenant-color);
+            }
 
-        .user-avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1rem;
-            flex-shrink: 0;
-        }
+            .badge-rented {
+                background: #fce4ec;
+                color: #c62828;
+            }
 
-        .user-avatar.blue   { background: #e3f2fd; color: var(--owner-color); }
-        .user-avatar.orange { background: #fff3e0; color: var(--tenant-color); }
+            .badge-own {
+                background: #e8f5e9;
+                color: #2e7d32;
+            }
 
-        .user-name  { font-weight: 600; color: var(--dark); }
-        .user-meta  { font-size: 0.78rem; color: #888; margin-top: 2px; }
+            .user-block {
+                display: flex;
+                align-items: flex-start;
+                gap: 10px;
+            }
 
-        /* ===== MEMBERS LIST ===== */
-        .member-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
+            .user-avatar {
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
 
-        .member-chip {
-            background: #f3f4f6;
-            border-radius: 20px;
-            padding: 4px 12px;
-            font-size: 0.78rem;
-            color: #555;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
+            .user-avatar.blue {
+                background: #e3f2fd;
+                color: var(--owner-color);
+            }
 
-        .member-chip i { color: #888; font-size: 0.7rem; }
+            .user-avatar.orange {
+                background: #fff3e0;
+                color: var(--tenant-color);
+            }
 
-        .no-data {
-            color: #bbb;
-            font-style: italic;
-            font-size: 0.85rem;
-        }
+            .member-list {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
 
-        /* ===== SECTION HIDDEN ===== */
-        .tab-section { display: none; }
-        .tab-section.active { display: block; }
+            .member-item {
+                display: flex;
+                align-items: flex-start;
+                gap: 8px;
+            }
 
-        /* ===== EMPTY STATE ===== */
-        .empty-state {
-            text-align: center;
-            padding: 50px 20px;
-            color: #bbb;
-        }
+            .member-item i {
+                color: #ccc;
+                margin-top: 3px;
+                font-size: 12px;
+            }
 
-        .empty-state i { font-size: 3rem; margin-bottom: 12px; }
-        .empty-state p { font-size: 0.95rem; }
+            .member-name {
+                font-weight: 600;
+                color: var(--dark);
+                font-size: 13.5px;
+            }
 
-        /* ===== RENT INFO COLUMN (for rented table) ===== */
-        .dual-info { display: flex; flex-direction: column; gap: 10px; }
+            .member-meta {
+                color: #888;
+                font-size: 12px;
+            }
 
-        .alert-err {
-            background: #fef2f2;
-            border-left: 4px solid var(--danger);
-            padding: 14px 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            color: #991b1b;
-            font-size: 0.9rem;
-        }
-    </style>
-</head>
-<body>
-<div class="app-layout">
-    <jsp:include page="/WEB-INF/jsp/common/sidebar.jsp" />
+            .empty-text {
+                color: #bbb;
+                font-style: italic;
+            }
+        </style>
+    </head>
 
-    <div class="main-content">
-        <jsp:include page="/WEB-INF/jsp/common/header.jsp" />
+    <body>
+        <jsp:include page="/WEB-INF/jsp/common/sidebar.jsp" />
 
-        <div class="container">
+        <div class="main-content">
+            <jsp:include page="/WEB-INF/jsp/common/header.jsp" />
 
-            <% if (error != null) { %>
-            <div class="alert-err"><i class="fas fa-exclamation-circle"></i> <%= error %></div>
-            <% } %>
-
-            <!-- Page Header -->
-            <div class="page-header">
-                <h1 class="page-title">
-                    <span class="icon-circle"><i class="fas fa-users"></i></span>
-                    Thông tin Chủ hộ &amp; Cho thuê
-                </h1>
-            </div>
-
-            <!-- Stats Bar -->
-            <div class="stats-bar">
-                <div class="stat-card">
-                    <div class="stat-icon blue"><i class="fas fa-home"></i></div>
-                    <div class="stat-info">
-                        <div class="number"><%= ownedList.size() %></div>
-                        <div class="label">Căn hộ chủ sở hữu</div>
-                    </div>
+            <div class="container">
+                <% if (error !=null) { %>
+                <div class="alert-danger"><i
+                        class="fas fa-exclamation-circle"></i>
+                    <%= error %>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-icon orange"><i class="fas fa-key"></i></div>
-                    <div class="stat-info">
-                        <div class="number"><%= rentedList.size() %></div>
-                        <div class="label">Căn hộ cho thuê</div>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon green"><i class="fas fa-users"></i></div>
-                    <div class="stat-info">
-                        <div class="number">
-                            <%
-                                int totalMembers = 0;
-                                if (apartments != null) {
-                                    for (Apartment a : apartments) {
-                                        totalMembers += a.getResidents().size();
-                                    }
-                                }
-                            %>
-                            <%= totalMembers %>
+                <% } %>
+
+                <div class="stats-bar">
+                    <div class="stat-card active"
+                         id="card-owned"
+                         onclick="switchMode('owned')">
+                        <div class="stat-icon blue"><i
+                                class="fas fa-home"></i></div>
+                        <div class="stat-info">
+                            <div class="number">
+                                <%= ownedList.size() %>
+                            </div>
+                            <div class="label">Căn hộ chính chủ
+                            </div>
                         </div>
-                        <div class="label">Tổng thành viên</div>
+                    </div>
+                    <div class="stat-card" id="card-rented"
+                         onclick="switchMode('rented')">
+                        <div class="stat-icon orange"><i
+                                class="fas fa-key"></i></div>
+                        <div class="stat-info">
+                            <div class="number">
+                                <%= rentedList.size() %>
+                            </div>
+                            <div class="label">Căn hộ đang thuê
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="card-all"
+                         onclick="switchMode('all')">
+                        <div class="stat-icon green"><i
+                                class="fas fa-users"></i></div>
+                        <div class="stat-info">
+                            <div class="number">
+                                <%= totalMembers %>
+                            </div>
+                            <div class="label">Tổng cư dân</div>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Toolbar: Search + Tabs -->
-            <div class="toolbar">
-                <div class="search-box">
-                    <i class="fas fa-search"></i>
-                    <input type="text" id="searchInput" placeholder="Tìm số phòng, tên chủ hộ..."
-                           oninput="filterRows()">
-                </div>
-                <div class="tab-group">
-                    <button class="tab-btn active" onclick="switchTab('owned', this)">
-                        <i class="fas fa-home"></i> Chủ hộ (<%= ownedList.size() %>)
-                    </button>
-                    <button class="tab-btn" onclick="switchTab('rented', this)">
-                        <i class="fas fa-key"></i> Cho thuê (<%= rentedList.size() %>)
-                    </button>
-                    <button class="tab-btn" onclick="switchTab('all', this)">
-                        <i class="fas fa-list"></i> Tất cả (<%= apartments != null ? apartments.size() : 0 %>)
-                    </button>
-                </div>
-            </div>
-
-            <!-- ========== TAB: CHỦ HỘ ========== -->
-            <div id="tab-owned" class="tab-section active">
                 <div class="card">
-                    <div class="section-title">
-                        <i class="fas fa-home" style="color: var(--owner-color);"></i>
-                        Danh sách căn hộ – Chủ hộ sở hữu
+                    <div class="card-header">
+                        <h2 class="page-title"><i
+                                class="fas fa-id-card"></i> Danh
+                            sách chi tiết cư dân</h2>
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchInput"
+                                   placeholder="Tìm căn hộ, tên..."
+                                   oninput="filterTable()">
+                        </div>
                     </div>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Phòng</th>
-                                <th>Diện tích</th>
-                                <th>Chủ hộ</th>
-                                <th>Thành viên trong căn hộ</th>
-                            </tr>
-                        </thead>
-                        <tbody id="owned-tbody">
-                        <% if (ownedList.isEmpty()) { %>
-                            <tr>
-                                <td colspan="4">
-                                    <div class="empty-state">
-                                        <i class="fas fa-home"></i>
-                                        <p>Chưa có căn hộ chủ sở hữu nào.</p>
-                                    </div>
-                                </td>
-                            </tr>
-                        <% } else { for (Apartment a : ownedList) { %>
-                            <tr class="data-row">
-                                <td>
-                                    <strong>Phòng <%= a.getNumber() %></strong>
-                                    <div style="font-size:0.78rem; color:#888; margin-top:3px;">
-                                        Tầng <%= a.getFloor() %>
-                                    </div>
-                                    <span class="badge badge-own" style="margin-top:6px;">
-                                        <i class="fas fa-check-circle"></i> Sở hữu
-                                    </span>
-                                </td>
-                                <td><%= a.getArea() %> m²</td>
-                                <td>
-                                    <% if (a.getOwner() != null) { %>
-                                    <div class="user-block">
-                                        <div class="user-avatar blue">
-                                            <i class="fas fa-user-tie"></i>
-                                        </div>
-                                        <div>
-                                            <div class="user-name"><%= a.getOwner().getFullName() %></div>
-                                            <div class="user-meta">
-                                                <i class="fas fa-at"></i> <%= a.getOwner().getUsername() %>
-                                            </div>
-                                            <% if (a.getOwner().getPhone() != null && !a.getOwner().getPhone().isEmpty()) { %>
-                                            <div class="user-meta">
-                                                <i class="fas fa-phone"></i> <%= a.getOwner().getPhone() %>
-                                            </div>
-                                            <% } %>
-                                            <span class="badge badge-owner" style="margin-top:5px;">
-                                                <i class="fas fa-crown"></i> Chủ hộ
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <% } else { %>
-                                    <span class="no-data">Chưa có chủ hộ</span>
-                                    <% } %>
-                                </td>
-                                <td>
-                                    <% if (a.getResidents() != null && !a.getResidents().isEmpty()) { %>
-                                    <div class="member-chips">
-                                        <% for (Resident r : a.getResidents()) { %>
-                                        <div class="member-chip" title="<%= r.getIdCard() != null ? "CCCD: " + r.getIdCard() : "" %>">
-                                            <i class="fas fa-user"></i>
-                                            <strong><%= r.getFullName() %></strong>
-                                            <% if (r.getRelationship() != null && !r.getRelationship().isEmpty()) { %>
-                                            &nbsp;· <%= r.getRelationship() %>
-                                            <% } %>
-                                            <% if (r.getPhone() != null && !r.getPhone().isEmpty()) { %>
-                                            &nbsp;· <i class="fas fa-phone" style="font-size:0.65rem;"></i> <%= r.getPhone() %>
-                                            <% } %>
-                                        </div>
-                                        <% } %>
-                                    </div>
-                                    <% } else { %>
-                                    <span class="no-data">Chưa có thành viên</span>
-                                    <% } %>
-                                </td>
-                            </tr>
-                        <% }} %>
-                        </tbody>
-                    </table>
+
+                    <div class="section-note" id="sectionNote">
+                        Đang hiển thị danh sách căn hộ chủ sở
+                        hữu và các thành viên.
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="userTable">
+                            <thead id="tableHead"></thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
+        </div>
 
-            <!-- ========== TAB: CHO THUÊ ========== -->
-            <div id="tab-rented" class="tab-section">
-                <div class="card">
-                    <div class="section-title">
-                        <i class="fas fa-key" style="color: var(--tenant-color);"></i>
-                        Danh sách căn hộ – Cho thuê
-                    </div>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Phòng</th>
-                                <th>Diện tích</th>
-                                <th>Chủ sở hữu</th>
-                                <th>Người đại diện thuê</th>
-                                <th>Thành viên trong căn hộ</th>
-                            </tr>
-                        </thead>
-                        <tbody id="rented-tbody">
-                        <% if (rentedList.isEmpty()) { %>
-                            <tr>
-                                <td colspan="5">
-                                    <div class="empty-state">
-                                        <i class="fas fa-key"></i>
-                                        <p>Chưa có căn hộ cho thuê nào.</p>
-                                    </div>
-                                </td>
-                            </tr>
-                        <% } else { for (Apartment a : rentedList) { %>
-                            <tr class="data-row">
-                                <td>
-                                    <strong>Phòng <%= a.getNumber() %></strong>
-                                    <div style="font-size:0.78rem; color:#888; margin-top:3px;">
-                                        Tầng <%= a.getFloor() %>
-                                    </div>
-                                    <span class="badge badge-rented" style="margin-top:6px;">
-                                        <i class="fas fa-key"></i> Cho thuê
-                                    </span>
-                                </td>
-                                <td><%= a.getArea() %> m²</td>
-                                <!-- Chủ sở hữu -->
-                                <td>
-                                    <% if (a.getOwner() != null) { %>
-                                    <div class="user-block">
-                                        <div class="user-avatar blue">
-                                            <i class="fas fa-user-tie"></i>
-                                        </div>
-                                        <div>
-                                            <div class="user-name"><%= a.getOwner().getFullName() %></div>
-                                            <div class="user-meta">
-                                                <i class="fas fa-at"></i> <%= a.getOwner().getUsername() %>
-                                            </div>
-                                            <% if (a.getOwner().getPhone() != null && !a.getOwner().getPhone().isEmpty()) { %>
-                                            <div class="user-meta">
-                                                <i class="fas fa-phone"></i> <%= a.getOwner().getPhone() %>
-                                            </div>
-                                            <% } %>
-                                            <span class="badge badge-owner" style="margin-top:5px;">
-                                                <i class="fas fa-crown"></i> Chủ sở hữu
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <% } else { %>
-                                    <span class="no-data">Chưa xác định</span>
-                                    <% } %>
-                                </td>
-                                <!-- Người đại diện thuê -->
-                                <td>
-                                    <% if (a.getTenantRep() != null) { %>
-                                    <div class="user-block">
-                                        <div class="user-avatar orange">
-                                            <i class="fas fa-user"></i>
-                                        </div>
-                                        <div>
-                                            <div class="user-name"><%= a.getTenantRep().getFullName() %></div>
-                                            <div class="user-meta">
-                                                <i class="fas fa-at"></i> <%= a.getTenantRep().getUsername() %>
-                                            </div>
-                                            <% if (a.getTenantRep().getPhone() != null && !a.getTenantRep().getPhone().isEmpty()) { %>
-                                            <div class="user-meta">
-                                                <i class="fas fa-phone"></i> <%= a.getTenantRep().getPhone() %>
-                                            </div>
-                                            <% } %>
-                                            <span class="badge badge-tenant" style="margin-top:5px;">
-                                                <i class="fas fa-handshake"></i> Đại diện thuê
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <% } else { %>
-                                    <span class="no-data">Chưa có đại diện</span>
-                                    <% } %>
-                                </td>
-                                <!-- Thành viên -->
-                                <td>
-                                    <% if (a.getResidents() != null && !a.getResidents().isEmpty()) { %>
-                                    <div class="member-chips">
-                                        <% for (Resident r : a.getResidents()) { %>
-                                        <div class="member-chip" title="<%= r.getIdCard() != null ? "CCCD: " + r.getIdCard() : "" %>">
-                                            <i class="fas fa-user"></i>
-                                            <strong><%= r.getFullName() %></strong>
-                                            <% if (r.getRelationship() != null && !r.getRelationship().isEmpty()) { %>
-                                            &nbsp;· <%= r.getRelationship() %>
-                                            <% } %>
-                                            <% if (r.getPhone() != null && !r.getPhone().isEmpty()) { %>
-                                            &nbsp;· <i class="fas fa-phone" style="font-size:0.65rem;"></i> <%= r.getPhone() %>
-                                            <% } %>
-                                        </div>
-                                        <% } %>
-                                    </div>
-                                    <% } else { %>
-                                    <span class="no-data">Chưa có thành viên</span>
-                                    <% } %>
-                                </td>
-                            </tr>
-                        <% }} %>
-                        </tbody>
-                    </table>
+        <script>
+            const ownedData = [
+            <% 
+            for (int i = 0; i < ownedList.size(); i++) {
+            Apartment a = ownedList.get(i);
+            String oName = a.getOwner() != null ? a.getOwner().getFullName() : "";
+            String oPhone = a.getOwner() != null ? a.getOwner().getPhone() : "";
+            String rHtml = getResidentsHtml(a.getResidents());
+            %>
+            {
+            "number": "<%= escapeJs(a.getNumber()) %>",
+                    "floor": "<%= a.getFloor() %>",
+                    "area": "<%= a.getArea() %>",
+                    "ownerName": "<%= escapeJs(oName) %>",
+                    "ownerPhone": "<%= escapeJs(oPhone) %>",
+                    "residentsHtml": "<%= escapeJs(rHtml) %>"
+            } <%= i < ownedList.size() - 1 ? "," : "" %>
+            <% } %>
+            ];
+            const rentedData = [
+            <% 
+            for (int i = 0; i < rentedList.size(); i++) {
+            Apartment a = rentedList.get(i);
+            String oName = a.getOwner() != null ? a.getOwner().getFullName() : "";
+            String tName = a.getTenantRep() != null ? a.getTenantRep().getFullName() : "";
+            String tPhone = a.getTenantRep() != null ? a.getTenantRep().getPhone() : "";
+            String rHtml = getResidentsHtml(a.getResidents());
+            %>
+            {
+            "number": "<%= escapeJs(a.getNumber()) %>",
+                    "floor": "<%= a.getFloor() %>",
+                    "area": "<%= a.getArea() %>",
+                    "ownerName": "<%= escapeJs(oName) %>",
+                    "tenantName": "<%= escapeJs(tName) %>",
+                    "tenantPhone": "<%= escapeJs(tPhone) %>",
+                    "residentsHtml": "<%= escapeJs(rHtml) %>"
+            } <%= i < rentedList.size() - 1 ? "," : "" %>
+            <% } %>
+            ];
+            let activeMode = 'owned';
+            function switchMode(mode) {
+            activeMode = mode;
+            document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('active'));
+            const card = document.getElementById('card-' + mode);
+            if (card) card.classList.add('active');
+            renderTable();
+            }
+
+            function renderTable() {
+            const head = document.getElementById('tableHead');
+            const body = document.getElementById('tableBody');
+            const note = document.getElementById('sectionNote');
+            let headHtml = '';
+            let bodyHtml = '';
+            let data = [];
+            if (activeMode === 'owned') data = ownedData;
+            else if (activeMode === 'rented') data = rentedData;
+            else data = [...ownedData, ...rentedData];
+            if (activeMode === 'owned') {
+            if (note) note.textContent = "Hiển thị căn hộ chính chủ và cư dân cư trú.";
+            headHtml = `<tr><th>CĂN HỘ</th><th>DIỆN TÍCH</th><th>CHỦ HỘ</th><th>THÀNH VIÊN GIA ĐÌNH</th></tr>`;
+            data.forEach(item => {
+            bodyHtml += `<tr class="user-row">
+            <td>
+                <strong>Phòng ${item.number}</strong><br>
+                <span class="badge badge-own">CHÍNH CHỦ</span>
+            </td>
+            <td>${item.area} m²</td>
+            <td>
+                <div class="user-block">
+                    <div class="user-avatar blue"><i class="fas fa-user-tie"></i></div>
+                        <div>
+                            <div class="member-name">${item.ownerName || 'Chưa có'}</div>
+                            <div class="member-meta">${item.ownerPhone || ''}</div>
+                        </div>
+                </div>
+            </td>
+            <td>${item.residentsHtml}</td>
+            </tr>`;
+            });
+            } else if (activeMode === 'rented') {
+            if (note) note.textContent = "Hiển thị căn hộ đang cho thuê và người đại diện thuê.";
+            headHtml = `<tr><th>CĂN HỘ</th><th>DIỆN TÍCH</th><th>CHỦ SỞ HỮU</th><th>ĐẠI DIỆN THUÊ</th><th>CƯ DÂN ĐANG Ở</th></tr>`;
+            data.forEach(item => {
+            bodyHtml += `<tr class="user-row">
+            <td>
+                <strong>Phòng ${item.number}</strong><br>
+                <span class="badge badge-rented">ĐANG THUÊ</span>
+            </td>
+            <td>${item.area} m²</td>
+            <td>${item.ownerName || 'N/A'}</td>
+            <td>
+            <div class="user-block">
+                <div class="user-avatar orange"><i class="fas fa-handshake"></i></div>
+                <div>
+                    <div class="member-name">${item.tenantName || 'Chưa có'}</div>
+                    <div class="member-meta">${item.tenantPhone || ''}</div>
                 </div>
             </div>
-
-            <!-- ========== TAB: TẤT CẢ ========== -->
-            <div id="tab-all" class="tab-section">
-                <div class="card">
-                    <div class="section-title">
-                        <i class="fas fa-list" style="color: var(--primary);"></i>
-                        Toàn bộ căn hộ
-                    </div>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Phòng</th>
-                                <th>Diện tích</th>
-                                <th>Loại</th>
-                                <th>Chủ sở hữu</th>
-                                <th>Đại diện thuê</th>
-                                <th>Thành viên</th>
-                            </tr>
-                        </thead>
-                        <tbody id="all-tbody">
-                        <% if (apartments == null || apartments.isEmpty()) { %>
-                            <tr>
-                                <td colspan="6">
-                                    <div class="empty-state">
-                                        <i class="fas fa-building"></i>
-                                        <p>Chưa có dữ liệu căn hộ.</p>
-                                    </div>
-                                </td>
-                            </tr>
-                        <% } else { for (Apartment a : apartments) { %>
-                            <tr class="data-row">
-                                <td>
-                                    <strong>Phòng <%= a.getNumber() %></strong>
-                                    <div style="font-size:0.78rem; color:#888; margin-top:2px;">Tầng <%= a.getFloor() %></div>
-                                </td>
-                                <td><%= a.getArea() %> m²</td>
-                                <td>
-                                    <% if (a.isRented()) { %>
-                                    <span class="badge badge-rented"><i class="fas fa-key"></i> Cho thuê</span>
-                                    <% } else { %>
-                                    <span class="badge badge-own"><i class="fas fa-home"></i> Sở hữu</span>
-                                    <% } %>
-                                </td>
-                                <td>
-                                    <% if (a.getOwner() != null) { %>
-                                    <div class="user-block">
-                                        <div class="user-avatar blue"><i class="fas fa-user-tie"></i></div>
-                                        <div>
-                                            <div class="user-name"><%= a.getOwner().getFullName() %></div>
-                                            <div class="user-meta"><i class="fas fa-at"></i> <%= a.getOwner().getUsername() %></div>
-                                            <% if (a.getOwner().getPhone() != null && !a.getOwner().getPhone().isEmpty()) { %>
-                                            <div class="user-meta"><i class="fas fa-phone"></i> <%= a.getOwner().getPhone() %></div>
-                                            <% } %>
-                                        </div>
-                                    </div>
-                                    <% } else { %><span class="no-data">–</span><% } %>
-                                </td>
-                                <td>
-                                    <% if (a.getTenantRep() != null) { %>
-                                    <div class="user-block">
-                                        <div class="user-avatar orange"><i class="fas fa-user"></i></div>
-                                        <div>
-                                            <div class="user-name"><%= a.getTenantRep().getFullName() %></div>
-                                            <div class="user-meta"><i class="fas fa-at"></i> <%= a.getTenantRep().getUsername() %></div>
-                                            <% if (a.getTenantRep().getPhone() != null && !a.getTenantRep().getPhone().isEmpty()) { %>
-                                            <div class="user-meta"><i class="fas fa-phone"></i> <%= a.getTenantRep().getPhone() %></div>
-                                            <% } %>
-                                        </div>
-                                    </div>
-                                    <% } else { %><span class="no-data">–</span><% } %>
-                                </td>
-                                <td>
-                                    <% if (a.getResidents() != null && !a.getResidents().isEmpty()) { %>
-                                    <div class="member-chips">
-                                        <% for (Resident r : a.getResidents()) { %>
-                                        <div class="member-chip">
-                                            <i class="fas fa-user"></i>
-                                            <strong><%= r.getFullName() %></strong>
-                                            <% if (r.getRelationship() != null && !r.getRelationship().isEmpty()) { %>
-                                            &nbsp;· <%= r.getRelationship() %>
-                                            <% } %>
-                                        </div>
-                                        <% } %>
-                                    </div>
-                                    <% } else { %><span class="no-data">–</span><% } %>
-                                </td>
-                            </tr>
-                        <% }} %>
-                        </tbody>
-                    </table>
+            </td>
+            <td>${item.residentsHtml}</td>
+            </tr>`;
+            });
+            } else {
+            if (note) note.textContent = "Hiển thị tất cả căn hộ và cư dân cư trú.";
+            headHtml = `<tr><th>CĂN HỘ</th><th>DIỆN TÍCH</th><th>CHỦ SỞ HỮU / ĐẠI DIỆN THUÊ</th><th>CƯ DÂN ĐANG Ở</th></tr>`;
+            data.forEach(item => {
+            let badge = item.tenantName ? '<span class="badge badge-rented">ĐANG THUÊ</span>' : '<span class="badge badge-own">CHÍNH CHỦ</span>';
+            let repHtml = item.tenantName ?
+                `<div class="user-block">
+                <div class="user-avatar orange"><i class="fas fa-handshake"></i></div>
+                <div>
+                <div class="member-name">${item.tenantName}</div>
+                <div class="member-meta">Đại diện thuê ${item.tenantPhone ? ' - ' + item.tenantPhone : ''}</div>
                 </div>
-            </div>
+                </div>` :
+                `<div class="user-block">
+                <div class="user-avatar blue"><i class="fas fa-user-tie"></i></div>
+                <div>
+                <div class="member-name">${item.ownerName || 'Chưa có'}</div>
+                <div class="member-meta">Chủ sở hữu ${item.ownerPhone ? ' - ' + item.ownerPhone : ''}</div>
+                </div>
+                </div>`;
+                bodyHtml += `<tr class="user-row">
+                <td>
+                <strong>Phòng ${item.number}</strong><br>
+                ${badge}
+                </td>
+                <td>${item.area} m²</td>
+                <td>
+                    ${repHtml}
+                </td>
+                    <td>${item.residentsHtml}</td>
+                </tr>`;
+            });
+            }
 
-        </div><!-- /container -->
-    </div><!-- /main-content -->
-</div><!-- /app-layout -->
+            if (head) head.innerHTML = headHtml;
+            if (body) body.innerHTML = bodyHtml;
+            filterTable();
+            }
 
-<script>
-    let activeTab = 'owned';
+            function filterTable() {
+                const input = document.getElementById('searchInput');
+                if (!input) return;
+                const filter = input.value.toLowerCase();
+                const rows = document.querySelectorAll('#tableBody .user-row');
+                rows.forEach(row => {
+                const textContent = row.textContent.toLowerCase();
+                if (textContent.includes(filter)) {
+                        row.style.display = '';
+                        } else {
+                        row.style.display = 'none';
+                    }
+                });
+            }
 
-    function switchTab(tabName, btn) {
-        // Hide all sections
-        document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.addEventListener('DOMContentLoaded', renderTable);
+        </script>
+    </body>
 
-        // Show selected
-        document.getElementById('tab-' + tabName).classList.add('active');
-        btn.classList.add('active');
-        activeTab = tabName;
-
-        // Re-apply search filter
-        filterRows();
-    }
-
-    function filterRows() {
-        const q = document.getElementById('searchInput').value.toLowerCase();
-        const section = document.getElementById('tab-' + activeTab);
-        if (!section) return;
-        const rows = section.querySelectorAll('tr.data-row');
-        rows.forEach(row => {
-            row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
-        });
-    }
-</script>
-</body>
 </html>

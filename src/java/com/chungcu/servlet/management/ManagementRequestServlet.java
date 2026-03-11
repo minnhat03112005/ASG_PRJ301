@@ -11,6 +11,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -39,6 +41,7 @@ public class ManagementRequestServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
         String action = request.getParameter("action");
         if ("approve".equals(action)) {
             doApprove(request, response);
@@ -46,6 +49,8 @@ public class ManagementRequestServlet extends HttpServlet {
             doReject(request, response);
         } else if ("assign".equals(action)) {
             doAssign(request, response);
+        } else if ("delete".equals(action)) {
+            doDelete(request, response);
         } else {
             response.sendRedirect(request.getContextPath() + "/management/requests");
         }
@@ -114,4 +119,46 @@ public class ManagementRequestServlet extends HttpServlet {
             doGet(request, response);
         }
     }
+
+    protected void doDelete(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+        String idStr = request.getParameter("id");
+        if (idStr == null) {
+            response.sendRedirect(request.getContextPath() + "/management/requests");
+            return;
+        }
+        try {
+            int id = Integer.parseInt(idStr);
+            String st = requestDAO.findStatusById(id);
+            if (st == null) {
+                request.setAttribute("error", "Yêu cầu không tồn tại.");
+                doGet(request, response);
+                return;
+            }
+            String stLower = st != null ? st.toLowerCase() : "";
+            boolean isDone = stLower.contains("hoàn thành") || stLower.contains("hoan thanh");
+            if (!isDone) {
+                request.setAttribute("error", "Chỉ được xóa yêu cầu đã hoàn thành.");
+                doGet(request, response);
+                return;
+            }
+            if (requestDAO.delete(id)) {
+                response.sendRedirect(request.getContextPath() + "/management/requests?msg=" + enc("Xóa yêu cầu thành công!"));
+            } else {
+                request.setAttribute("error", "Không thể xóa yêu cầu.");
+                doGet(request, response);
+            }
+        } catch (SQLException | NumberFormatException e) {
+            request.setAttribute("error", "Lỗi: " + e.getMessage());
+            doGet(request, response);
+        }
+    }
+
+    private static String enc(String s) {
+        try { return URLEncoder.encode(s, "UTF-8"); } catch (UnsupportedEncodingException e) { return s; }
+    }
 }
+
+
+
+
+

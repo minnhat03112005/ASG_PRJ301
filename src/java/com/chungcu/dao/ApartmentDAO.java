@@ -145,7 +145,7 @@ public class ApartmentDAO {
      * Thêm căn hộ đơn giản: chỉ cần số phòng, diện tích, và id chủ hộ/đại diện thuê.
      * block_id = 1 (mặc định block đầu tiên), floor suy ra từ số phòng nếu có thể.
      */
-    public boolean insertDirect(String number, BigDecimal area, Integer ownerId, Integer tenantId) throws SQLException {
+    public boolean insertDirect(String number, BigDecimal area, Integer ownerId, Integer tenantId, boolean rented) throws SQLException {
         // Lay block_id mac dinh (block dau tien trong DB)
         int blockId = 1;
         try (Connection conn2 = DBUtil.getConnection();
@@ -166,20 +166,20 @@ public class ApartmentDAO {
             ps.setBigDecimal(4, area);
             ps.setObject(5, ownerId != null && ownerId > 0 ? ownerId : null);
             ps.setObject(6, tenantId != null && tenantId > 0 ? tenantId : null);
-            ps.setBoolean(7, tenantId != null && tenantId > 0);
+            ps.setBoolean(7, rented);
             return ps.executeUpdate() > 0;
         }
     }
 
     /** Cập nhật căn hộ đơn giản từ form (giữ nguyên block_id và floor) */
-    public boolean updateDirect(int id, String number, BigDecimal area, Integer ownerId, Integer tenantId) throws SQLException {
+    public boolean updateDirect(int id, String number, BigDecimal area, Integer ownerId, Integer tenantId, boolean rented) throws SQLException {
         String sql = "UPDATE Apartments SET number=?, area=?, owner_id=?, tenant_rep_id=?, is_rented=? WHERE id=?";
         try (Connection conn = DBUtil.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, number);
             ps.setBigDecimal(2, area);
             ps.setObject(3, ownerId != null && ownerId > 0 ? ownerId : null);
             ps.setObject(4, tenantId != null && tenantId > 0 ? tenantId : null);
-            ps.setBoolean(5, tenantId != null && tenantId > 0);
+            ps.setBoolean(5, rented);
             ps.setInt(6, id);
             return ps.executeUpdate() > 0;
         }
