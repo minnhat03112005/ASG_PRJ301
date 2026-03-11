@@ -355,7 +355,7 @@
                     <div class="header-actions">
                         <div class="search-box">
                             <i class="fas fa-search"></i>
-                            <input type="text" id="userSearch" placeholder="Tìm số phòng, chủ hộ, tầng..." onkeyup="filterTable()">
+                            <input type="text" id="userSearch" placeholder="Tìm căn hộ, chủ hộ..." onkeyup="filterTable()">
                         </div>
 
                         <button type="button" onclick="openModal()" class="btn btn-add">
@@ -369,8 +369,8 @@
                     <table id="userTable">
                         <thead>
                             <tr>
-                                <th>Số phòng</th>
-                                <th>Tầng</th>
+                                <th>Căn hộ</th>
+
                                 <th>Diện tích</th>
                                 <th>Chủ sở hữu</th>
                                 <th>Trạng thái</th>
@@ -381,8 +381,8 @@
                             <% if (apartments != null && !apartments.isEmpty()) { %>
                                 <% for (Apartment a : apartments) { %>
                                     <tr class="user-row" data-filtered="true">
-                                        <td><strong><%= a.getNumber() %></strong></td>
-                                        <td>Tầng <%= a.getFloor() %></td>
+                                        <td><strong>Phòng <%= a.getNumber() %></strong></td>
+
                                         <td><%= a.getArea() %> m²</td>
                                         <td>
                                             <div class="owner-info">
@@ -409,11 +409,19 @@
                                         </td>
                                         <td>
                                             <div style="display: flex; justify-content: flex-end; gap: 8px;">
-                                                <button type="button" class="btn btn-edit" title="Chỉnh sửa" onclick="editApartment('<%= a.getId() %>')">
+                                                <button type="button"
+                                                        class="btn btn-edit"
+                                                        title="Chỉnh sửa"
+                                                        data-id="<%= a.getId() %>"
+                                                        data-number="<%= a.getNumber() %>"
+                                                        data-area="<%= a.getArea() %>"
+                                                        data-owner-id="<%= a.getOwner() != null ? a.getOwner().getId() : "" %>"
+                                                        data-rented="<%= a.isRented() %>"
+                                                        onclick="editApartment(this)">
                                                     <i class="fas fa-pen"></i>&nbsp;
                                                 </button>
 
-                                                <form action="<%= ctx %>/admin/apartments" method="post" style="display:inline;" onsubmit="return confirm('Xóa căn hộ này?')">
+                                                <form action="<%= ctx %>/management/apartments" method="post" style="display:inline;" onsubmit="return confirm('Xóa căn hộ này?')">
                                                     <input type="hidden" name="action" value="delete">
                                                     <input type="hidden" name="id" value="<%= a.getId() %>">
                                                     <button type="submit" class="btn btn-delete" title="Xóa căn hộ">
@@ -426,7 +434,7 @@
                                 <% } %>
                             <% } else { %>
                                 <tr>
-                                    <td colspan="6" class="empty-text">Không có căn hộ nào.</td>
+                                    <td colspan="5" class="empty-text">Không có căn hộ nào.</td>
                                 </tr>
                             <% } %>
                         </tbody>
@@ -445,22 +453,17 @@
                 <button type="button" class="btn-close" onclick="closeModal()">&times;</button>
             </div>
 
-            <form action="<%= ctx %>/admin/apartments" method="post">
+            <form action="<%= ctx %>/management/apartments" method="post">
                 <input type="hidden" name="action" id="formAction" value="add">
                 <input type="hidden" name="id" id="aptId">
 
                 <div class="form-group full">
-                    <label><i class="fas fa-door-open"></i> Số phòng *</label>
-                    <input type="text" name="number" id="roomNumber" placeholder="Ví dụ: P.102" required>
+                    <label><i class="fas fa-door-open"></i> Căn hộ *</label>
+                    <input type="text" name="roomNumber" id="roomNumber" placeholder="Ví dụ: 102" required>
                 </div>
 
                 <div class="form-grid">
-                    <div class="form-group">
-                        <label><i class="fas fa-layer-group"></i> Tầng *</label>
-                        <input type="number" name="floor" id="floor" required>
-                    </div>
-
-                    <div class="form-group">
+                    <div class="form-group full">
                         <label><i class="fas fa-ruler-combined"></i> Diện tích (m²) *</label>
                         <input type="number" step="0.1" name="area" id="area" required>
                     </div>
@@ -531,10 +534,14 @@
             }
         }
 
-        function editApartment(id) {
+        function editApartment(btn) {
             document.getElementById('modalTitle').innerText = "Chỉnh sửa căn hộ";
             document.getElementById('formAction').value = "edit";
-            document.getElementById('aptId').value = id;
+            document.getElementById('aptId').value = btn.getAttribute('data-id') || "";
+            document.getElementById('roomNumber').value = btn.getAttribute('data-number') || "";
+            document.getElementById('area').value = btn.getAttribute('data-area') || "";
+            document.getElementById('ownerId').value = btn.getAttribute('data-owner-id') || "";
+            document.getElementById('rented').value = (btn.getAttribute('data-rented') === "true") ? "true" : "false";
             document.getElementById('aptModal').style.display = 'block';
         }
     </script>

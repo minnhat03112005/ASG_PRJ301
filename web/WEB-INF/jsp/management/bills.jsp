@@ -207,7 +207,11 @@
                 padding: 10px 14px;
             }
 
-            .alert {
+            .btn-danger {
+                background: var(--danger);
+                color: white;
+                padding: 10px 14px;
+            }.alert {
                 padding: 15px;
                 border-radius: 8px;
                 margin-bottom: 20px;
@@ -436,6 +440,15 @@
                                             <button type="submit" class="btn btn-action" style="color:var(--success)">
                                                 <i class="fas fa-check-circle" style="margin-right: 6px;"></i>
                                                 Thu tiền
+                                            </button>
+                                        </form>
+                                        <% } else { %>
+                                        <form action="<%= ctx %>/management/bills" method="post" style="display:inline" onsubmit="return confirm('Xóa hóa đơn này?')">
+                                            <input type="hidden" name="action" value="delete">
+                                            <input type="hidden" name="id" value="<%= b.getId() %>">
+                                            <button type="submit" class="btn btn-danger">
+                                                <i class="fas fa-trash-alt" style="margin-right: 6px;"></i>
+                                                Xóa hóa đơn
                                             </button>
                                         </form>
                                         <% } %>

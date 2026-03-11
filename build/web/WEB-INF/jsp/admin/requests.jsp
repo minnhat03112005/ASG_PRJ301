@@ -109,7 +109,7 @@
                                 String st = r.getStatus();
                             %>
                             <tr class="user-row">
-                                <td><strong>Phòng <%= r.getApartment().getRoomNumber() %></strong></td>
+                                <td><strong>Phòng <%= r.getApartment().getNumber() %></strong></td>
                                 <td>
                                     <span class="req-title"><%= r.getTitle() %></span>
                                     <span class="req-desc"><%= r.getRequestType().getName() %></span>

@@ -108,7 +108,7 @@
                         <tbody>
                             <% if (apartments != null) { for (Apartment a : apartments) { %>
                             <tr class="user-row">
-                                <td><strong><%= a.getRoomNumber() %></strong></td>
+                                <td><strong><%= a.getNumber() %></strong></td>
                                 <td>Tầng <%= a.getFloor() %></td>
                                 <td><%= a.getArea() %> m²</td>
                                 <td>
@@ -117,10 +117,19 @@
                                 </td>
                                 <td>
                                     <% 
-                                        String status = a.getStatus();
-                                        String statusClass = "status-empty";
-                                        if ("Đang ở".equals(status)) statusClass = "status-occupied";
-                                        if ("Bảo trì".equals(status)) statusClass = "status-maintenance";
+                                        String status;
+                                        String statusClass;
+
+                                        if (a.isRented()) {
+                                            status = "Đang cho thuê";
+                                            statusClass = "status-occupied";
+                                        } else if (a.getOwner() != null) {
+                                            status = "Chủ sở hữu";
+                                            statusClass = "status-empty";
+                                        } else {
+                                            status = "Chưa cập nhật";
+                                            statusClass = "status-maintenance";
+                                        }
                                     %>
                                     <span class="badge <%= statusClass %>"><%= status %></span>
                                 </td>

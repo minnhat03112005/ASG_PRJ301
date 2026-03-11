@@ -119,8 +119,7 @@
             .table-responsive {
                 overflow-x: auto;
             }
-
-            table {
+table {
                 width: 100%;
                 border-collapse: collapse;
             }
@@ -142,7 +141,22 @@
                 vertical-align: middle;
             }
 
-            .badge {
+            .col-apt {
+                min-width: 180px;
+                white-space: nowrap;
+            }
+
+            .col-apt .meta-text {
+                white-space: nowrap;
+            }
+
+            .col-action {
+                min-width: 240px;
+            }
+
+            th.col-action-head {
+                text-align: center;
+            }.badge {
                 padding: 6px 12px;
                 border-radius: 6px;
                 font-size: 0.72rem;
@@ -189,20 +203,28 @@
             .btn-ok {
                 background: var(--info);
                 color: white;
-                padding: 10px 16px;
+                padding: 8px 12px;
+                font-size: 0.85rem;
+                white-space: nowrap;
             }
 
-            .btn-ok:hover {
+            .btn-danger {
+                background: var(--danger);
+                color: white;
+                padding: 8px 12px;
+                font-size: 0.85rem;
+                white-space: nowrap;
+            }.btn-ok:hover {
                 opacity: 0.92;
             }
 
             .staff-select {
-                padding: 10px 12px;
+                padding: 8px 10px;
                 border-radius: 10px;
                 border: 1px solid #ddd;
-                font-size: 13px;
+                font-size: 12px;
                 outline: none;
-                min-width: 170px;
+                min-width: 130px;
             }
 
             .staff-select:focus {
@@ -248,8 +270,17 @@
                 justify-content: flex-end;
                 align-items: center;
                 gap: 8px;
-                flex-wrap: wrap;
+                flex-wrap: nowrap;
             }
+
+            .action-wrap form {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: nowrap;
+            }
+
+ 
 
             .empty-text {
                 text-align: center;
@@ -289,14 +320,14 @@
                         <table id="tbl">
                             <thead>
                                 <tr>
-                                    <th>Căn hộ</th>
+                                    <th class="col-apt">Căn hộ</th>
                                     <th>Loại yêu cầu</th>
                                     <th>Tiêu đề</th>
                                     <th>Người gửi</th>
                                     <th>Trạng thái</th>
                                     <th>Nhân viên</th>
                                     <th>Ngày tạo</th>
-                                    <th style="text-align: right;">Thao tác</th>
+                                    <th class="col-action-head">Thao tác</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -304,10 +335,12 @@
                                 <% for (Request r : reqs) { %>
                                 <%
                                     String st = r.getStatus();
+                                    String stLower = st != null ? st.toLowerCase() : "";
+                                    boolean isDone = stLower.contains("hoàn thành") || stLower.contains("hoan thanh");
                                     String sc = ST_NEW.equals(st) ? "sn" : ST_APP.equals(st) ? "sa" : ST_SENT.equals(st) ? "ss" : "so";
                                 %>
                                 <tr class="row" data-filtered="true">
-                                    <td>
+                                    <td class="col-apt">
                                         <div class="meta-text">
                                             <strong>Phòng <%= r.getApartment() != null ? r.getApartment().getNumber() : "?" %></strong>
                                         </div>
@@ -345,7 +378,7 @@
                                         </div>
                                     </td>
 
-                                    <td>
+                                    <td class="col-action">
                                         <div class="action-wrap">
                                             <% if (ST_NEW.equals(st)) { %>
                                             <form action="<%=ctx%>/management/requests" method="post" style="display:inline;">
@@ -357,7 +390,7 @@
                                                 </button>
                                             </form>
                                             <% } else if (ST_APP.equals(st)) { %>
-                                            <form action="<%=ctx%>/management/requests" method="post" style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+                                            <form action="<%=ctx%>/management/requests" method="post" style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:nowrap; align-items:center;">
                                                 <input type="hidden" name="action" value="assign">
                                                 <input type="hidden" name="id" value="<%=r.getId()%>">
                                                 <select name="staffId" class="staff-select" required>
@@ -373,7 +406,15 @@
                                                     Gửi
                                                 </button>
                                             </form>
-                                            <% } %>
+                                                                                        <% } else if (isDone) { %>
+                                            <form action="<%=ctx%>/management/requests" method="post" style="display:inline;" onsubmit="return confirm('Xóa yêu cầu này?')">
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="id" value="<%=r.getId()%>">
+                                                <button type="submit" class="btn btn-danger">
+                                                    <i class="fas fa-trash-alt" style="margin-right: 6px;"></i>
+                                                    Xóa
+                                                </button>
+                                            </form><% } %>
                                         </div>
                                     </td>
                                 </tr>

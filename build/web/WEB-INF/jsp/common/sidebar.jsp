@@ -216,6 +216,7 @@
         <% if ("MANAGEMENT".equals(role) || "ADMIN".equals(role)) { %>
         <li class="menu-header menu-text">Ban Quản Lý</li>
         <li><a href="<%= currentPath %>/management/apartments"><i class="fas fa-city"></i><span class="menu-text">Quản lý Chung cư</span></a></li>
+        <li><a href="<%= currentPath %>/management/resident-info"><i class="fa-solid fa-book"></i></i><span class="menu-text">Quản lý Chi tiết Căn hộ</span></a></li>
         <li><a href="<%= currentPath %>/management/requests"><i class="fas fa-tasks"></i><span class="menu-text">Quản lý Yêu cầu</span></a></li>
         <li><a href="<%= currentPath %>/management/bills"><i class="fas fa-file-invoice-dollar"></i><span class="menu-text">Quản lý Hóa đơn</span></a></li>
                     <% } %>

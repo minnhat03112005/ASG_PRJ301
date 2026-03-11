@@ -33,6 +33,18 @@ public class MonthlyBillDAO {
         return list;
     }
 
+    public MonthlyBill findById(int id) throws SQLException {
+        String sql = SELECT_ALL + "WHERE b.id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return mapRow(rs);
+            }
+        }
+        return null;
+    }
+
     /** Kiem tra hoa don da ton tai cho phong nay trong thang/nam chua */
     public boolean existsBill(int apartmentId, int month, int year) throws SQLException {
         String sql = "SELECT 1 FROM MonthlyBills WHERE apartment_id=? AND month=? AND year=?";
@@ -97,10 +109,7 @@ public class MonthlyBillDAO {
         );
     }
 
-    /** Dem so hoa don chua thanh toan.
-     *  Status "Da thanh toan" (khong dau) duoc luu khi markPaid.
-     *  Dung NOT LIKE 'Da%' giong logic JSP: st.startsWith("Da") || st.startsWith("Đã")
-     */
+    /** Dem so hoa don chua thanh toan. */
     public int countUnpaid() throws SQLException {
         String sql = "SELECT COUNT(*) FROM MonthlyBills WHERE status NOT LIKE 'Da%' AND status NOT LIKE N'Đã%'";
         try (Connection conn = DBUtil.getConnection();
@@ -118,6 +127,15 @@ public class MonthlyBillDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, status);
             ps.setInt(2, id);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean delete(int id) throws SQLException {
+        String sql = "DELETE FROM MonthlyBills WHERE id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
             return ps.executeUpdate() > 0;
         }
     }

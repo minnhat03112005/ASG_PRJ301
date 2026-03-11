@@ -420,7 +420,7 @@
                         <div class="search-box">
                             <i class="fas fa-search"></i>
                             <input type="text" id="searchInput"
-                                   placeholder="Tìm số phòng, tên..."
+                                   placeholder="Tìm căn hộ, tên..."
                                    oninput="filterTable()">
                         </div>
                     </div>
@@ -504,8 +504,7 @@
             data.forEach(item => {
             bodyHtml += `<tr class="user-row">
             <td>
-                <strong>P.${item.number}</strong><br>
-                <small>Tầng ${item.floor}</small><br>
+                <strong>Phòng ${item.number}</strong><br>
                 <span class="badge badge-own">CHÍNH CHỦ</span>
             </td>
             <td>${item.area} m²</td>
@@ -527,8 +526,7 @@
             data.forEach(item => {
             bodyHtml += `<tr class="user-row">
             <td>
-                <strong>P.${item.number}</strong><br>
-                <small>Tầng ${item.floor}</small><br>
+                <strong>Phòng ${item.number}</strong><br>
                 <span class="badge badge-rented">ĐANG THUÊ</span>
             </td>
             <td>${item.area} m²</td>
@@ -567,9 +565,8 @@
                 </div>`;
                 bodyHtml += `<tr class="user-row">
                 <td>
-                <strong>P.${item.number}</strong><br>
-                <small>Tầng ${item.floor}</small><br>
-                    ${badge}
+                <strong>Phòng ${item.number}</strong><br>
+                ${badge}
                 </td>
                 <td>${item.area} m²</td>
                 <td>
