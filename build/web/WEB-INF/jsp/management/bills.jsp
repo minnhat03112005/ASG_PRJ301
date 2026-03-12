@@ -5,7 +5,12 @@
 <%
     String ctx = request.getContextPath();
     String msg = request.getParameter("msg");
-    String err = request.getParameter("err");
+    
+    // Sửa lại đoạn này:
+    String errParam = request.getParameter("err");
+    String errAttr = (String) request.getAttribute("error");
+    String err = (errParam != null && !errParam.isEmpty()) ? errParam : errAttr;
+    
     List<MonthlyBill> bills = (List<MonthlyBill>) request.getAttribute("bills");
     List<Apartment> apartments = (List<Apartment>) request.getAttribute("apartments");
 %>
