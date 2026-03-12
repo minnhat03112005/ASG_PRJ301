@@ -304,6 +304,44 @@ table {
                 color: #999;
                 padding: 40px;
             }
+            
+          <!-- mới thêm Nhật  -->
+          .filter-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 10px;
+}
+
+.filter-tab {
+    padding: 8px 16px;
+    border: none;
+    background: transparent;
+    color: #7f8c8d;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.filter-tab:hover {
+    background: #f1f3f5;
+    color: var(--dark);
+}
+
+.filter-tab.active {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+}
+
+/* Thêm đoạn này để trình duyệt ẩn đi các dòng bị JS đánh dấu là false */
+tr[data-filtered="false"] {
+    display: none !important;
+}
+          
         </style>
     </head>
     <body>
@@ -333,7 +371,16 @@ table {
                             </form>
                         </div>
                     </div>
-
+                    <!<!-- Mới thêm Nhật................................................... -->
+<div class="filter-tabs">
+    <button class="filter-tab active" onclick="filterByStatus('ALL', this)">Tất cả</button>
+    <button class="filter-tab" onclick="filterByStatus('Mới tạo', this)">Mới tạo</button>
+    
+    <button class="filter-tab" onclick="filterByStatus('Đã giao', this)">Đã giao</button>
+    <button class="filter-tab" onclick="filterByStatus('Đang xử lý', this)">Đang xử lý</button>
+    
+    <button class="filter-tab" onclick="filterByStatus('Đã hoàn thành', this)">Đã hoàn thành</button>
+</div>
                     <div class="table-responsive">
                         <table id="tbl">
                             <thead>
@@ -357,7 +404,7 @@ table {
                                     boolean isDone = stLower.contains("hoàn thành") || stLower.contains("hoan thanh");
                                     String sc = ST_NEW.equals(st) ? "sn" : ST_APP.equals(st) ? "sa" : ST_SENT.equals(st) ? "ss" : "so";
                                 %>
-                                <tr class="row" data-filtered="true">
+                                <tr class="row" data-filtered="true" data-status="<%= st %>">
                                     <td class="col-apt">
                                         <div class="meta-text">
                                             <strong>Phòng <%= r.getApartment() != null ? r.getApartment().getNumber() : "?" %></strong>
@@ -452,21 +499,67 @@ table {
         </div>
 
         <script>
-            function ft() {
-                var v = document.getElementById("srch").value.trim().toLowerCase();
-                document.querySelectorAll("#tbl tbody tr.row").forEach(function (r) {
-                    r.setAttribute("data-filtered", r.textContent.toLowerCase().indexOf(v) >= 0 ? "true" : "false");
-                });
-                if (typeof currentPg !== "undefined")
-                    currentPg = 1;
-                if (typeof initPagination === "function")
-                    initPagination();
-            }
+    // Biến toàn cục để lưu trạng thái lọc hiện tại
+    var currentStatusFilter = 'ALL';
 
-            window.addEventListener("DOMContentLoaded", function () {
-                if (typeof initPagination === "function")
-                    initPagination();
-            });
-        </script>
+    // Hàm gọi khi bấm vào các nút Tab trạng thái
+    function filterByStatus(status, btnElement) {
+        currentStatusFilter = status;
+
+        // Xóa class 'active' ở tất cả các tab
+        document.querySelectorAll('.filter-tab').forEach(btn => btn.classList.remove('active'));
+        // Thêm class 'active' cho tab vừa được bấm
+        btnElement.classList.add('active');
+
+        // Gọi lại hàm filter chính
+        applyFilters();
+    }
+
+    // Hàm gọi khi gõ vào ô tìm kiếm
+    function ft() {
+        applyFilters();
+    }
+
+    // Hàm thực hiện lọc kết hợp (Vừa theo text search, vừa theo Tab trạng thái)
+    function applyFilters() {
+        var searchText = document.getElementById("srch").value.trim().toLowerCase();
+        
+        document.querySelectorAll("#tbl tbody tr.row").forEach(function (r) {
+            // 1. Kiểm tra text search
+            var textMatch = r.textContent.toLowerCase().indexOf(searchText) >= 0;
+            
+            // 2. Kiểm tra tab trạng thái
+            var rowStatus = r.getAttribute("data-status");
+            // Đảm bảo không bị lỗi null nếu quên thêm data-status
+            rowStatus = rowStatus ? rowStatus.toLowerCase() : ""; 
+            
+            var statusMatch = (currentStatusFilter === 'ALL') || 
+                              rowStatus.includes(currentStatusFilter.toLowerCase());
+
+            // 3. Xử lý Ẩn / Hiện trực tiếp
+            if (textMatch && statusMatch) {
+                r.setAttribute("data-filtered", "true");
+                r.style.display = ""; // Hiện dòng
+            } else {
+                r.setAttribute("data-filtered", "false");
+                r.style.display = "none"; // Ẩn dòng
+            }
+        });
+
+        // Reset lại phân trang (nếu bạn có dùng JS phân trang)
+        if (typeof currentPg !== "undefined") {
+            currentPg = 1;
+        }
+        if (typeof initPagination === "function") {
+            initPagination();
+        }
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+        if (typeof initPagination === "function") {
+            initPagination();
+        }
+    });
+</script>
     </body>
 </html>

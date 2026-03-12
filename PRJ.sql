@@ -61,3 +61,6 @@ INSERT INTO MoveTimeSlots (slot_name, start_time, end_time) VALUES
 (N'Chiều (14h-16h)', '14:00', '16:00');
      USE ChungCuDB;
      SELECT * FROM Users;
+
+     USE ChungCuDB;
+ALTER TABLE MonthlyBills ADD water_usage DECIMAL(15,2) NOT NULL DEFAULT 0;
