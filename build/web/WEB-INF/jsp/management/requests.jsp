@@ -8,6 +8,7 @@
 
     String ctx = request.getContextPath();
     String msg = request.getParameter("msg");
+    String q = request.getParameter("q");
     List<Request> reqs = (List<Request>) request.getAttribute("requests");
     List<User> staffList = (List<User>) request.getAttribute("staffList");
     SimpleDateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
@@ -90,12 +91,19 @@
                 flex-wrap: wrap;
             }
 
-            .search-box {
+                        .search-box {
                 position: relative;
+                width: 100%;
+                max-width: 480px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
             }
 
             .search-box input {
-                width: 280px;
+                flex: 1;
+                min-width: 220px;
+                width: 100%;
                 padding: 12px 15px 12px 42px;
                 border-radius: 10px;
                 border: 1px solid #dee2e6;
@@ -116,7 +124,16 @@
                 color: #999;
             }
 
-            .table-responsive {
+            
+            .btn-search {
+                padding: 10px 16px;
+                border: none;
+                border-radius: 10px;
+                background: var(--primary);
+                color: #fff;
+                font-weight: 600;
+                cursor: pointer;
+            }.table-responsive {
                 overflow-x: auto;
             }
 table {
@@ -347,10 +364,11 @@ tr[data-filtered="false"] {
                         </h2>
 
                         <div class="header-actions">
-                            <div class="search-box">
+                            <form class="search-box" action="<%= ctx %>/management/requests" method="get">
                                 <i class="fas fa-search"></i>
-                                <input type="text" id="srch" placeholder="Tìm căn hộ, tiêu đề, người gửi..." onkeyup="ft()">
-                            </div>
+                                <input type="text" id="srch" name="q" value="<%= q != null ? q : "" %>" placeholder="Tìm căn hộ, tiêu đề, người gửi...">
+                                <button type="submit" class="btn-search">Tìm kiếm</button>
+                            </form>
                         </div>
                     </div>
                     <!<!-- Mới thêm Nhật................................................... -->
@@ -372,9 +390,9 @@ tr[data-filtered="false"] {
                                     <th>Tiêu đề</th>
                                     <th>Người gửi</th>
                                     <th>Trạng thái</th>
-                                    <th>Nhân viên</th>
+                                    <th>Nh�n vi�n</th>
                                     <th>Ngày tạo</th>
-                                    <th class="col-action-head">Thao tác</th>
+                                    <th class="col-action-head">Thao t�c</th>
                                 </tr>
                             </thead>
                             <tbody>

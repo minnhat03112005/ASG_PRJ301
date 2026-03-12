@@ -75,7 +75,47 @@ public class ApartmentDAO {
         }
         return list;
     }
-
+    public List<Apartment> search(String keyword) throws SQLException {
+        String sql = "SELECT a.id, a.block_id, a.floor, a.number, a.area, a.owner_id, a.tenant_rep_id, a.is_rented " +
+                     "FROM Apartments a LEFT JOIN Users u ON a.owner_id = u.id " +
+                     "WHERE a.number LIKE ? OR u.full_name LIKE ? " +
+                     "ORDER BY a.block_id, a.floor, a.number";
+        List<Apartment> list = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            String like = "%" + keyword + "%";
+            ps.setString(1, like);
+            ps.setString(2, like);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        }
+        return list;
+    }
+    public List<Apartment> searchWithResident(String keyword) throws SQLException {
+        String sql = "SELECT DISTINCT a.id, a.block_id, a.floor, a.number, a.area, a.owner_id, a.tenant_rep_id, a.is_rented " +
+                     "FROM Apartments a " +
+                     "LEFT JOIN Users u ON a.owner_id = u.id " +
+                     "LEFT JOIN Residents r ON r.apartment_id = a.id " +
+                     "WHERE a.number LIKE ? OR u.full_name LIKE ? OR r.full_name LIKE ? " +
+                     "ORDER BY a.block_id, a.floor, a.number";
+        List<Apartment> list = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            String like = "%" + keyword + "%";
+            ps.setString(1, like);
+            ps.setString(2, like);
+            ps.setString(3, like);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs));
+                }
+            }
+        }
+        return list;
+    }
     /**
      * Lấy danh sách căn hộ nhẹ (chỉ id, number, area) để hiển thị dropdown.
      * Không JOIN Block/User, nhanh hơn nhiều so với findAll().
@@ -96,7 +136,6 @@ public class ApartmentDAO {
         }
         return list;
     }
-
     /** Lấy các căn hộ mà user là chủ hộ (owner_id). Dùng cho form tạo yêu cầu của cư dân. */
     public List<Apartment> findByOwner(int userId) throws SQLException {
         String sql = "SELECT id, block_id, floor, number, area, owner_id, tenant_rep_id, is_rented FROM Apartments WHERE owner_id = ? ORDER BY block_id, floor, number";

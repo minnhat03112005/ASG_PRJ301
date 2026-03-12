@@ -5,8 +5,11 @@
 <%
     String ctx = request.getContextPath();
     String msg = request.getParameter("msg");
+    String q = request.getParameter("q");
     List<Apartment> apartments = (List<Apartment>) request.getAttribute("apartments");
     List<User> owners = (List<User>) request.getAttribute("owners");
+    List<User> tenants = (List<User>) request.getAttribute("tenants");
+    String error = (String) request.getAttribute("error");
 %>
 <!DOCTYPE html>
 <html lang="vi">
@@ -86,10 +89,13 @@
 
         .search-box {
             position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .search-box input {
-            width: 280px;
+            width: 260px;
             padding: 12px 15px 12px 42px;
             border-radius: 10px;
             border: 1px solid #dee2e6;
@@ -181,6 +187,13 @@
             background: #f0f7ff;
             color: #007bff;
             padding: 8px 14px;
+        }
+
+        
+        .btn-search {
+            background: #f0f7ff;
+            color: #007bff;
+            padding: 10px 16px;
         }
 
         .btn-delete {
@@ -345,6 +358,11 @@
                     <i class="fas fa-check-circle"></i> <%= msg %>
                 </div>
             <% } %>
+            <% if (error != null) { %>
+                <div style="background:#fff5f5; color:#b91c1c; padding:15px; margin-bottom:20px; border-radius:8px; border-left:4px solid #ef4444;">
+                    <i class="fas fa-exclamation-triangle"></i> <%= error %>
+                </div>
+            <% } %>
 
             <div class="card">
                 <div class="card-header">
@@ -353,10 +371,14 @@
                     </h2>
 
                     <div class="header-actions">
-                        <div class="search-box">
+                        <form class="search-box" action="<%= ctx %>/management/apartments" method="get">
                             <i class="fas fa-search"></i>
-                            <input type="text" id="userSearch" placeholder="Tìm căn hộ, chủ hộ..." onkeyup="filterTable()">
-                        </div>
+                            <input type="text" id="userSearch" name="q" value="<%= q != null ? q : "" %>" placeholder="Tìm căn hộ, chủ hộ...">
+                            <button type="submit" class="btn btn-search">
+                                <i class="fas fa-search" style="margin-right: 6px;"></i>
+                                Tìm kiếm
+                            </button>
+                        </form>
 
                         <button type="button" onclick="openModal()" class="btn btn-add">
                             <i class="fas fa-plus-circle" style="margin-right: 8px;"></i>
@@ -416,6 +438,7 @@
                                                         data-number="<%= a.getNumber() %>"
                                                         data-area="<%= a.getArea() %>"
                                                         data-owner-id="<%= a.getOwner() != null ? a.getOwner().getId() : "" %>"
+                                                        data-tenant-id="<%= a.getTenantRep() != null ? a.getTenantRep().getId() : "" %>"
                                                         data-rented="<%= a.isRented() %>"
                                                         onclick="editApartment(this)">
                                                     <i class="fas fa-pen"></i>&nbsp;
@@ -480,6 +503,17 @@
                         <% } %>
                     </select>
                 </div>
+                <div class="form-group">
+                    <label><i class="fas fa-user-tag"></i> Đại diện thuê</label>
+                    <select name="tenantId" id="tenantId">
+                        <option value="">-- Chọn đại diện thuê (Nếu có) --</option>
+                        <% if (tenants != null) { %>
+                            <% for (User u : tenants) { %>
+                                <option value="<%= u.getId() %>"><%= u.getFullName() %> (<%= u.getUsername() %>)</option>
+                            <% } %>
+                        <% } %>
+                    </select>
+                </div>
 
                 <div class="form-group">
                     <label><i class="fas fa-key"></i> Hình thức sử dụng</label>
@@ -521,6 +555,12 @@
         function openModal() {
             document.getElementById('modalTitle').innerText = "Thêm căn hộ mới";
             document.getElementById('formAction').value = "add";
+            document.getElementById('aptId').value = "";
+            document.getElementById('roomNumber').value = "";
+            document.getElementById('area').value = "";
+            document.getElementById('ownerId').value = "";
+            document.getElementById('tenantId').value = "";
+            document.getElementById('rented').value = "false";
             document.getElementById('aptModal').style.display = 'block';
         }
 
@@ -535,12 +575,13 @@
         }
 
         function editApartment(btn) {
-            document.getElementById('modalTitle').innerText = "Chỉnh sửa căn hộ";
+            document.getElementById('modalTitle').innerText = "Thêm căn hộ mới";
             document.getElementById('formAction').value = "edit";
             document.getElementById('aptId').value = btn.getAttribute('data-id') || "";
             document.getElementById('roomNumber').value = btn.getAttribute('data-number') || "";
             document.getElementById('area').value = btn.getAttribute('data-area') || "";
             document.getElementById('ownerId').value = btn.getAttribute('data-owner-id') || "";
+            document.getElementById('tenantId').value = btn.getAttribute('data-tenant-id') || "";
             document.getElementById('rented').value = (btn.getAttribute('data-rented') === "true") ? "true" : "false";
             document.getElementById('aptModal').style.display = 'block';
         }

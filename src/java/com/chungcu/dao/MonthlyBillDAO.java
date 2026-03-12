@@ -32,6 +32,19 @@ public class MonthlyBillDAO {
         }
         return list;
     }
+    public List<MonthlyBill> searchByApartmentNumber(String keyword) throws SQLException {
+        String sql = SELECT_ALL + "WHERE a.number LIKE ? ORDER BY b.year DESC, b.month DESC, b.apartment_id";
+        List<MonthlyBill> list = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            String like = "%" + keyword + "%";
+            ps.setString(1, like);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(mapRow(rs));
+            }
+        }
+        return list;
+    }
 
     public MonthlyBill findById(int id) throws SQLException {
         String sql = SELECT_ALL + "WHERE b.id = ?";

@@ -22,9 +22,18 @@ public class ResidentInfoServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        response.setContentType("text/html; charset=UTF-8");
+        response.setCharacterEncoding("UTF-8");
         try {
             // Lấy toàn bộ danh sách căn hộ (kèm chủ hộ & đại diện thuê)
-            List<Apartment> apartments = apartmentDAO.findAll();
+            String q = request.getParameter("q");
+            List<Apartment> apartments;
+            if (q != null && !q.trim().isEmpty()) {
+                apartments = apartmentDAO.searchWithResident(q.trim());
+                request.setAttribute("q", q.trim());
+            } else {
+                apartments = apartmentDAO.findAll();
+            }
 
             // Gắn danh sách thành viên cho từng căn hộ
             for (Apartment a : apartments) {

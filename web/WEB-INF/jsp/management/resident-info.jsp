@@ -31,7 +31,7 @@
     return str.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "").replace("\r", "");
     }
 %>
-<% String ctx=request.getContextPath(); List<Apartment> apartments = (List<Apartment>)
+<% String ctx=request.getContextPath(); String q = request.getParameter("q"); List<Apartment> apartments = (List<Apartment>)
         request.getAttribute("apartments");
         String error = (String) request.getAttribute("error");
 
@@ -211,13 +211,18 @@
                 color: var(--primary);
             }
 
-            .search-box {
+                        .search-box {
                 position: relative;
-                width: 320px;
-                max-width: 100%;
+                width: 100%;
+                max-width: 480px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
             }
 
             .search-box input {
+                flex: 1;
+                min-width: 220px;
                 width: 100%;
                 padding: 12px 15px 12px 42px;
                 border-radius: 10px;
@@ -238,7 +243,16 @@
                 color: #999;
             }
 
-            .section-note {
+            
+            .btn-search {
+                padding: 10px 16px;
+                border: none;
+                border-radius: 10px;
+                background: var(--primary);
+                color: #fff;
+                font-weight: 600;
+                cursor: pointer;
+            }.section-note {
                 margin: -8px 0 20px;
                 color: #6c757d;
                 font-size: 14px;
@@ -417,12 +431,11 @@
                         <h2 class="page-title"><i
                                 class="fas fa-id-card"></i> Danh
                             sách chi tiết cư dân</h2>
-                        <div class="search-box">
+                        <form class="search-box" action="<%= ctx %>/management/resident-info" method="get">
                             <i class="fas fa-search"></i>
-                            <input type="text" id="searchInput"
-                                   placeholder="Tìm căn hộ, tên..."
-                                   oninput="filterTable()">
-                        </div>
+                            <input type="text" id="searchInput" name="q" value="<%= q != null ? q : "" %>" placeholder="Tìm căn hộ, tên...">
+                            <button type="submit" class="btn-search">Tìm kiếm</button>
+                        </form>
                     </div>
 
                     <div class="section-note" id="sectionNote">

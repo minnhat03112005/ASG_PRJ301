@@ -25,8 +25,17 @@ public class ManagementBillServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        response.setContentType("text/html; charset=UTF-8");
+        response.setCharacterEncoding("UTF-8");
         try {
-            List<MonthlyBill> bills      = billDAO.findAll();
+            String q = request.getParameter("q");
+            List<MonthlyBill> bills;
+            if (q != null && !q.trim().isEmpty()) {
+                bills = billDAO.searchByApartmentNumber(q.trim());
+                request.setAttribute("q", q.trim());
+            } else {
+                bills = billDAO.findAll();
+            }
             List<Apartment>   apartments = apartmentDAO.findAllForDropdown();
             request.setAttribute("bills",      bills);
             request.setAttribute("apartments", apartments);

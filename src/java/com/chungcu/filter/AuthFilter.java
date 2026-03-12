@@ -27,6 +27,8 @@ public class AuthFilter implements Filter {
             throws IOException, ServletException {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse resp = (HttpServletResponse) response;
+        req.setCharacterEncoding("UTF-8");
+        resp.setCharacterEncoding("UTF-8");
         String path = req.getRequestURI();
         String contextPath = req.getContextPath();
         String pathInfo = path.substring(contextPath.length());

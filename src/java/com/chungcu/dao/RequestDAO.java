@@ -62,6 +62,28 @@ public class RequestDAO {
         }
         return list;
     }
+    public List<Request> search(String keyword) throws SQLException {
+        String sql = "SELECT r.id, r.apartment_id, r.created_by_user_id, r.request_type_id, r.title, r.description, " +
+                     "r.move_slot_id, r.planned_date, r.status, r.assigned_staff_id, r.approved_by_id, r.approved_at, " +
+                     "r.created_at, r.updated_at, a.number AS apt_number, a.floor AS apt_floor, a.block_id AS apt_block_id " +
+                     "FROM Requests r " +
+                     "LEFT JOIN Apartments a ON a.id = r.apartment_id " +
+                     "LEFT JOIN Users u ON u.id = r.created_by_user_id " +
+                     "WHERE a.number LIKE ? OR r.title LIKE ? OR u.full_name LIKE ? " +
+                     "ORDER BY r.created_at DESC";
+        List<Request> list = new ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            String like = "%" + keyword + "%";
+            ps.setString(1, like);
+            ps.setString(2, like);
+            ps.setString(3, like);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(mapRowJoin(rs));
+            }
+        }
+        return list;
+    }
 
     public List<Request> findByApartmentId(int apartmentId) throws SQLException {
         String sql = "SELECT r.id, r.apartment_id, r.created_by_user_id, r.request_type_id, r.title, r.description, r.move_slot_id, r.planned_date, r.status, r.assigned_staff_id, r.approved_by_id, r.approved_at, r.created_at, r.updated_at, a.number AS apt_number, a.floor AS apt_floor, a.block_id AS apt_block_id FROM Requests r LEFT JOIN Apartments a ON a.id = r.apartment_id WHERE r.apartment_id = ? ORDER BY r.created_at DESC";
