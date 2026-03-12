@@ -25,8 +25,17 @@ public class ManagementApartmentServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        response.setContentType("text/html; charset=UTF-8");
+        response.setCharacterEncoding("UTF-8");
         try {
-            List<Apartment> apartments = apartmentDAO.findAll();
+            String q = request.getParameter("q");
+            List<Apartment> apartments;
+            if (q != null && !q.trim().isEmpty()) {
+                apartments = apartmentDAO.search(q.trim());
+                request.setAttribute("q", q.trim());
+            } else {
+                apartments = apartmentDAO.findAll();
+            }
             // Chi lay chu can ho (OWNER) va dai dien thue (TENANT_REP)
             List<User> owners  = userDAO.findByRoleCode("OWNER");
             List<User> tenants = userDAO.findByRoleCode("TENANT_REP");

@@ -1,2 +1,0 @@
-OwnerRequestServlet
-com.chungcu.servlet.staff.OwnerRequestServlet

@@ -26,8 +26,17 @@ public class ManagementRequestServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        response.setContentType("text/html; charset=UTF-8");
+        response.setCharacterEncoding("UTF-8");
         try {
-            List<Request> requests = requestDAO.findAll();
+            String q = request.getParameter("q");
+            List<Request> requests;
+            if (q != null && !q.trim().isEmpty()) {
+                requests = requestDAO.search(q.trim());
+                request.setAttribute("q", q.trim());
+            } else {
+                requests = requestDAO.findAll();
+            }
             List<User> staffList = userDAO.findByRoleCode("STAFF");
             request.setAttribute("requests", requests);
             request.setAttribute("staffList", staffList);
