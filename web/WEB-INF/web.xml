@@ -12,7 +12,7 @@
     </context-param>
     <context-param>
         <param-name>jdbcPassword</param-name>
-        <param-value>123</param-value>
+        <param-value>123456</param-value>
     </context-param>
     <listener>
         <listener-class>com.chungcu.listener.DBContextListener</listener-class>
