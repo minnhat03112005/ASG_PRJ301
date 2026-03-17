@@ -62,5 +62,15 @@ INSERT INTO MoveTimeSlots (slot_name, start_time, end_time) VALUES
      USE ChungCuDB;
      SELECT * FROM Users;
 
+
      USE ChungCuDB;
-ALTER TABLE MonthlyBills ADD water_usage DECIMAL(15,2) NOT NULL DEFAULT 0;
+GO
+-- Nhật
+-- Chèn yêu cầu mẫu 1: Đang chờ Quản lý duyệt (Sẽ hiện ở trang Quản lý)
+INSERT INTO Requests (apartment_id, created_by_user_id, request_type_id, title, description, status, created_at)
+VALUES (1, 5, 1, N'Sửa vòi nước bị rò', N'Vòi nước bồn rửa bát bị rỉ nước liên tục', N'Mới tạo', GETDATE());
+
+-- Chèn yêu cầu mẫu 2: Đã giao cho nhân viên (Sẽ hiện ở trang Nhân viên và Quản lý)
+-- Giả sử ID của nhân viên nhanvien1 là 3
+INSERT INTO Requests (apartment_id, created_by_user_id, request_type_id, title, description, status, assigned_staff_id, created_at)
+VALUES (2, 6, 1, N'Hỏng bóng đèn hành lang', N'Bóng đèn trước cửa bị cháy', N'Đã giao', 3, GETDATE());
