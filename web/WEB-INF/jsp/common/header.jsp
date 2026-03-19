@@ -1,0 +1,67 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="com.chungcu.model.User" %>
+<%
+    String contextPath = request.getContextPath();
+    User currentUser = (User) session.getAttribute("currentUser");
+%>
+
+<style>
+    :root {
+        --sidebar-bg: #2c3e50;
+        --sidebar-hover: #34495e;
+        --accent-color: #3498db;
+    }
+
+    /* ===== HEADER ===== */
+    .main-header {
+        background: linear-gradient(90deg, #2c3e50, #1f2d3a);
+        color: white;
+        height: 60px;
+        padding: 0 25px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    /* RIGHT AREA */
+    .header-right {
+        margin-left: auto;
+    }
+
+    /* User greeting */
+    .user-greeting {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.9rem;
+    }
+
+    .user-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--accent-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .user-avatar i {
+        font-size: 14px;
+    }
+</style>
+
+<header class="main-header">
+    <div class="header-right">
+        <% if (currentUser != null) { %>
+        <div class="user-greeting">
+            <div class="user-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <span>Xin chào, <strong><%= currentUser.getFullName() %></strong></span>
+        </div>
+        <% } %>
+    </div>
+
+</header>
