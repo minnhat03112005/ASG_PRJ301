@@ -79,7 +79,11 @@ CREATE TABLE ServiceTypes (
 IF OBJECT_ID('dbo.MonthlyBills', 'U') IS NOT NULL DROP TABLE dbo.MonthlyBills;
 CREATE TABLE MonthlyBills (
     id INT PRIMARY KEY IDENTITY(1,1),
+<<<<<<< HEAD
     apartment_id INT NOT NULL REFERENCES Apartments(id) ON DELETE CASCADE,
+=======
+    apartment_id INT NOT NULL REFERENCES Apartments(id),
+>>>>>>> d51082ea0ce579bc9f461543c65af685fbe4c53b
     month INT NOT NULL,
     year INT NOT NULL,
     service_fee DECIMAL(15,0) NOT NULL DEFAULT 0,
@@ -112,7 +116,11 @@ CREATE TABLE MoveTimeSlots (
 IF OBJECT_ID('dbo.Requests', 'U') IS NOT NULL DROP TABLE dbo.Requests;
 CREATE TABLE Requests (
     id INT PRIMARY KEY IDENTITY(1,1),
+<<<<<<< HEAD
     apartment_id INT NOT NULL REFERENCES Apartments(id) ON DELETE CASCADE,
+=======
+    apartment_id INT NOT NULL REFERENCES Apartments(id),
+>>>>>>> d51082ea0ce579bc9f461543c65af685fbe4c53b
     created_by_user_id INT NOT NULL REFERENCES Users(id),
     request_type_id INT NOT NULL REFERENCES RequestTypes(id),
     title NVARCHAR(200) NOT NULL,
