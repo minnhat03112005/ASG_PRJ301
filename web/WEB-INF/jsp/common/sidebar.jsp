@@ -231,7 +231,6 @@
         <% if ("OWNER".equals(role) || "TENANT_REP".equals(role)) { %>
         <li class="menu-header menu-text">Cư dân</li>
         <li><a href="<%= currentPath %>/resident/bills"><i class="fas fa-receipt"></i><span class="menu-text">Chi tiết Phí hàng tháng</span></a></li>
-        <li><a href="<%= currentPath %>/resident/registrations"><i class="fas fa-truck-loading"></i><span class="menu-text">Đăng ký Chuyển đồ/Xe</span></a></li>
         <li><a href="<%= currentPath %>/resident/requests"><i class="fas fa-comment-dots"></i><span class="menu-text">Gửi Yêu cầu sửa chữa</span></a></li>
                     <% } %>
 
