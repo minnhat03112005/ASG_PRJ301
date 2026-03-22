@@ -78,7 +78,7 @@ public class AuthFilter implements Filter {
                 return "/staff/requests";
             case "OWNER":
             case "TENANT_REP":
-                return "/resident/bills";
+                return "/resident/homepage";
             default:
                 return "/login";
         }

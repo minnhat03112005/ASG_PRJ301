@@ -6,6 +6,14 @@
     String ctx = request.getContextPath();
     String msg = request.getParameter("msg");
     String error = (String) request.getAttribute("error");
+    
+    // Lấy từ khóa tìm kiếm và trạng thái tab từ URL
+    String q = request.getParameter("q"); 
+    String currentStatus = request.getParameter("status");
+    if (currentStatus == null || currentStatus.isEmpty()) {
+        currentStatus = "ALL";
+    }
+
     List<Request> requests = (List<Request>) request.getAttribute("requests");
     SimpleDateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
 %>
@@ -14,28 +22,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yêu cầu được giao | Apartment Pro</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>Công việc kỹ thuật | Apartment Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
         :root {
-            --primary: #3498db;
-            --dark: #2c3e50;
-            --success: #27ae60;
-            --danger: #e74c3c;
-            --warning: #f39c12;
-            --info: #16a085;
-            --bg: #f8f9fa;
-            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --dark: #1e293b;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --border-color: #e2e8f0;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
         }
 
         body {
-            font-family: 'Segoe UI', sans-serif;
+            font-family: 'Inter', sans-serif;
             margin: 0;
             display: flex;
             background: var(--bg);
             min-height: 100vh;
-            color: #333;
+            color: var(--text-main);
         }
 
         .main-content {
@@ -47,70 +59,62 @@
         }
 
         .container {
-            padding: 25px;
+            padding: 24px 32px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
         }
 
-        .card {
-            background: white;
-            padding: 30px;
-            border-radius: 16px;
-            box-shadow: var(--card-shadow);
-        }
-
-        .card-header {
+        /* CARD HEADER & TÌM KIẾM */
+        .page-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
-            gap: 20px;
+            margin-bottom: 24px;
             flex-wrap: wrap;
+            gap: 16px;
         }
 
         .page-title {
             margin: 0;
-            font-size: 1.6rem;
+            font-size: 1.5rem;
             font-weight: 700;
             color: var(--dark);
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
         }
 
         .page-title i {
             color: var(--primary);
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
+            background: #eff6ff;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 1.2rem;
         }
 
         .search-box {
             position: relative;
-            width: 100%;
-            max-width: 420px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            flex: 1;
+            max-width: 450px;
         }
 
         .search-box input {
-            flex: 1;
-            min-width: 220px;
             width: 100%;
-            padding: 12px 15px 12px 42px;
+            padding: 12px 15px 12px 45px;
             border-radius: 10px;
             border: 1px solid #dee2e6;
             box-sizing: border-box;
-            font-size: 0.95rem;
             outline: none;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
         }
 
         .search-box input:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
         }
 
         .search-box i {
@@ -120,8 +124,59 @@
             color: #999;
         }
 
+        /* CARD CHÍNH */
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid #f1f5f9;
+        }
+
+        /* TABS LỌC (STYLE PILL) */
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .filter-tabs::-webkit-scrollbar { height: 4px; }
+        .filter-tabs::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        .filter-tab {
+            padding: 8px 18px;
+            background: white;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            font-weight: 600;
+            font-size: 0.85rem;
+            border-radius: 20px;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .filter-tab:hover {
+            background: #f8fafc;
+            color: var(--dark);
+            border-color: #cbd5e1;
+        }
+
+        .filter-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.4);
+        }
+
+        /* BẢNG DỮ LIỆU TỐI ƯU */
         .table-responsive {
             overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
         }
 
         table {
@@ -130,164 +185,116 @@
         }
 
         th {
-            padding: 15px;
-            background: #fafafa;
+            padding: 14px 20px;
+            background: #f8fafc;
             font-size: 0.75rem;
             text-transform: uppercase;
-            border-bottom: 2px solid #eee;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border-color);
             text-align: left;
-            color: #666;
+            color: var(--text-muted);
+            font-weight: 600;
         }
 
         td {
-            padding: 18px 15px;
-            border-bottom: 1px solid #f1f1f1;
-            font-size: 14px;
-            vertical-align: middle;
-        }
-
-        .badge {
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            white-space: nowrap;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .st-new        { background: #e3f2fd; color: #1565c0; }
-        .st-approved   { background: #dcfce7; color: #166534; }
-        .st-processing { background: #fff3e0; color: #e65100; }
-        .st-done       { background: #f3e5f5; color: #6a1b9a; }
-        .st-other      { background: #f5f5f5; color: #555; }
-
-        .btn {
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            transition: 0.2s;
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: white;
-            padding: 8px 14px;
-            font-size: 0.85rem;
-        }
-
-        .btn-primary:hover { opacity: 0.9; }
-
-        .btn-success {
-            background: var(--success);
-            color: white;
-            padding: 8px 14px;
-            font-size: 0.85rem;
-        }
-
-        .progress-form {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .progress-form select,
-        .progress-form input[type="text"] {
-            padding: 8px 10px;
-            border-radius: 8px;
-            border: 1px solid #ddd;
-            font-size: 12px;
-            outline: none;
-        }
-
-        .progress-form select:focus,
-        .progress-form input[type="text"]:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
-        }
-
-        .progress-form input[type="text"] {
-            min-width: 160px;
-        }
-
-        .msg-box {
-            background: #ecfdf5;
-            border-left: 4px solid var(--success);
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            color: #065f46;
-        }
-
-        .error-box {
-            background: #fef2f2;
-            border-left: 4px solid var(--danger);
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            color: #991b1b;
-        }
-
-        .filter-tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            border-bottom: 2px solid #eee;
-            padding-bottom: 10px;
-        }
-
-        .filter-tab {
-            padding: 8px 16px;
-            border: none;
-            background: transparent;
-            color: #7f8c8d;
-            font-weight: 600;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
             font-size: 0.9rem;
-            cursor: pointer;
-            border-radius: 6px;
-            transition: all 0.3s ease;
+            vertical-align: middle;
+            color: var(--text-main);
         }
 
-        .filter-tab:hover {
-            background: #f1f3f5;
-            color: var(--dark);
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: #f8fafc; }
+
+        .req-info { display: flex; flex-direction: column; gap: 4px; }
+        .req-title { font-weight: 600; color: var(--dark); font-size: 0.95rem; }
+        .req-sub { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+        .req-desc { font-size: 0.85rem; color: #94a3b8; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* BADGES PASTEL */
+        .badge {
+            padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;
+        }
+        .st-new        { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+        .st-approved   { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; } /* Đã giao */
+        .st-processing { background: #fef9c3; color: #a16207; border: 1px solid #fef08a; } /* Đang xử lý */
+        .st-done       { background: #f3e8ff; color: #6b21a8; border: 1px solid #e9d5ff; } /* Đã hoàn thành */
+        .st-other      { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+
+        /* FORM CẬP NHẬT GỌN GÀNG */
+        .progress-form { 
+            display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; 
+        }
+        
+        .progress-form select, .progress-form input[type="text"] {
+            padding: 8px 12px; 
+            border-radius: 6px; 
+            border: 1px solid #cbd5e1; 
+            font-size: 0.85rem; 
+            outline: none; 
+            background: #fff;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+        }
+        
+        .progress-form select { min-width: 130px; cursor: pointer; }
+        .progress-form input[type="text"] { min-width: 160px; flex: 1; }
+        .progress-form select:focus, .progress-form input[type="text"]:focus { 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); 
         }
 
-        .filter-tab.active {
-            background: var(--primary);
-            color: white;
-            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        /* NÚT ACTION TINH GỌN */
+        .action-btns {
+            display: flex;
+            gap: 6px;
         }
 
-        .req-title {
-            font-weight: 600;
-            color: var(--dark);
-            display: block;
-            margin-bottom: 3px;
+        .btn-update, .btn-detail {
+            height: 34px;
+            border: none; 
+            border-radius: 6px; 
+            font-weight: 600; 
+            font-size: 0.85rem; 
+            cursor: pointer; 
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
         }
 
-        .req-sub {
-            font-size: 12px;
-            color: #7f8c8d;
+        .btn-update {
+            background: var(--primary); 
+            color: white; 
+            padding: 0 12px;
+            gap: 6px;
         }
+        
+        .btn-update:hover { background: var(--primary-hover); transform: translateY(-1px); }
 
-        .empty-text {
-            text-align: center;
-            color: #999;
-            padding: 40px;
+        .btn-detail { 
+            background: #f1f5f9; 
+            color: var(--text-muted); 
+            width: 34px; 
+            text-decoration: none; 
         }
+        
+        .btn-detail:hover { background: #e2e8f0; color: var(--dark); }
 
-        #reqTable tbody tr.row[data-filtered="false"] {
-            display: none !important;
+        /* MESSAGES & EMPTY STATE */
+        .alert-box {
+            padding: 14px 20px; border-radius: 8px; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 0.95rem; border: 1px solid transparent;
         }
+        .alert-success { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+        .alert-danger { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+        .empty-state { text-align: center; padding: 60px 20px; }
+        .empty-state .icon-bg {
+            display: inline-flex; justify-content: center; align-items: center; width: 80px; height: 80px; background: #f1f5f9; border-radius: 50%; margin-bottom: 16px;
+        }
+        .empty-state i { font-size: 2.5rem; color: #94a3b8; }
+        .empty-state h3 { margin: 0 0 8px 0; color: var(--dark); font-size: 1.2rem;}
+        .empty-state p { margin: 0; color: var(--text-muted); font-size: 0.95rem;}
     </style>
 </head>
 <body>
@@ -299,46 +306,51 @@
 
         <div class="container">
             <% if ("updated".equals(msg)) { %>
-            <div class="msg-box">
-                <i class="fas fa-check-circle"></i> Đã cập nhật tiến độ thành công.
+            <div class="alert-box alert-success">
+                <i class="fas fa-check-circle"></i> Đã cập nhật tiến độ công việc thành công!
             </div>
             <% } %>
             <% if (error != null && !error.isEmpty()) { %>
-            <div class="error-box">
-                <i class="fas fa-exclamation-circle"></i> <%= error %>
+            <div class="alert-box alert-danger">
+                <i class="fas fa-exclamation-triangle"></i> <%= error %>
             </div>
             <% } %>
 
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="page-title">
-                        <i class="fas fa-clipboard-list"></i> Yêu cầu được giao cho tôi
-                    </h2>
-                    <div class="header-actions">
+            <div class="page-header">
+                <h2 class="page-title"><i class="fas fa-toolbox"></i> Công việc của tôi</h2>
+                
+                <div class="header-actions" style="display: flex; gap: 15px; align-items: center;">
+                    <form action="<%= ctx %>/staff/requests" method="get" style="display: flex; gap: 10px; align-items: center;">
                         <div class="search-box">
                             <i class="fas fa-search"></i>
-                            <input type="text" id="srch" placeholder="Tìm căn hộ, tiêu đề, trạng thái..." oninput="ft()">
+                            <input type="text" name="q" value="<%= q != null ? q : "" %>" placeholder="Tìm kiếm P.101, thay đèn...">
                         </div>
-                    </div>
+                        <input type="hidden" name="status" value="<%= currentStatus %>">
+                        <button type="submit" class="btn btn-primary" style="background: var(--primary); color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Tìm kiếm</button>
+                    </form>
                 </div>
+            </div>
 
+            <div class="card">
                 <div class="filter-tabs">
-                    <button class="filter-tab active" onclick="filterByStatus('ALL', this)">Tất cả</button>
-                    <button class="filter-tab" onclick="filterByStatus('Đã giao', this)">Đã giao</button>
-                    <button class="filter-tab" onclick="filterByStatus('Đang xử lý', this)">Đang xử lý</button>
-                    <button class="filter-tab" onclick="filterByStatus('Đã hoàn thành', this)">Đã hoàn thành</button>
-                    <button class="filter-tab" onclick="filterByStatus('Tạm hoãn', this)">Tạm hoãn</button>
+                    <% String searchParam = (q != null && !q.isEmpty()) ? "&q=" + q : ""; %>
+                    
+                    <a href="?status=ALL<%= searchParam %>" class="filter-tab <%= "ALL".equals(currentStatus) ? "active" : "" %>">Tất cả</a>
+                    <a href="?status=Đã giao<%= searchParam %>" class="filter-tab <%= "Đã giao".equals(currentStatus) ? "active" : "" %>">Mới nhận</a>
+                    <a href="?status=Đang xử lý<%= searchParam %>" class="filter-tab <%= "Đang xử lý".equals(currentStatus) ? "active" : "" %>">Đang xử lý</a>
+                    <a href="?status=Đã hoàn thành<%= searchParam %>" class="filter-tab <%= "Đã hoàn thành".equals(currentStatus) ? "active" : "" %>">Đã hoàn thành</a>
+                    <a href="?status=Tạm hoãn<%= searchParam %>" class="filter-tab <%= "Tạm hoãn".equals(currentStatus) ? "active" : "" %>">Tạm hoãn</a>
                 </div>
 
                 <div class="table-responsive">
                     <table id="reqTable">
                         <thead>
                             <tr>
-                                <th>Căn hộ</th>
-                                <th>Nội dung yêu cầu</th>
+                                <th>Phòng</th>
+                                <th>Chi tiết sự cố</th>
                                 <th>Trạng thái</th>
-                                <th>Ngày tạo</th>
-                                <th>Cập nhật tiến độ</th>
+                                <th>Ngày nhận</th>
+                                <th>Thao tác kỹ thuật</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -346,41 +358,59 @@
                                    for (Request r : requests) {
                                        String st = r.getStatus();
                                        String stLower = st != null ? st.toLowerCase() : "";
-                                       String badgeCls;
-                                       if (st == null)                          badgeCls = "st-other";
-                                       else if (stLower.contains("mới"))       badgeCls = "st-new";
+                                       String badgeCls = "st-other";
+                                       
+                                       if (stLower.contains("mới")) badgeCls = "st-new";
                                        else if (stLower.contains("duyệt") || stLower.contains("giao")) badgeCls = "st-approved";
-                                       else if (stLower.contains("xử lý"))     badgeCls = "st-processing";
+                                       else if (stLower.contains("xử lý")) badgeCls = "st-processing";
                                        else if (stLower.contains("hoàn thành")) badgeCls = "st-done";
-                                       else                                     badgeCls = "st-other";
                             %>
-                            <tr class="row" data-filtered="true" data-status="<%= st != null ? st : "" %>">
-                                <td><strong><%= r.getApartment() != null ? ("Phòng " + r.getApartment().getNumber()) : "" %></strong></td>
+                            <tr>
                                 <td>
-                                    <span class="req-title"><%= r.getTitle() %></span>
-                                    <span class="req-sub"><%= r.getRequestType() != null ? r.getRequestType().getName() : "" %></span>
+                                    <strong><%= r.getApartment() != null ? r.getApartment().getNumber() : "-" %></strong>
                                 </td>
-                                <td><span class="badge <%= badgeCls %>"><%= st != null ? st : "" %></span></td>
-                                <td><%= r.getCreatedAt() != null ? df.format(r.getCreatedAt()) : "" %></td>
+                                <td>
+                                    <div class="req-info">
+                                        <span class="req-title"><%= r.getTitle() %></span>
+                                        <span class="req-sub">
+                                            <i class="fas fa-wrench"></i> <%= r.getRequestType() != null ? r.getRequestType().getName() : "Khác" %>
+                                        </span>
+                                        <% if(r.getDescription() != null && !r.getDescription().isEmpty()) { %>
+                                            <span class="req-desc" title="<%= r.getDescription() %>"><i class="fas fa-info-circle"></i> <%= r.getDescription() %></span>
+                                        <% } %>
+                                    </div>
+                                </td>
+                                <td><span class="badge <%= badgeCls %>"><%= st != null ? st : "Không rõ" %></span></td>
+                                <td><span style="color: var(--text-muted); font-size: 0.85rem;"><%= r.getCreatedAt() != null ? df.format(r.getCreatedAt()) : "-" %></span></td>
                                 <td>
                                     <form action="<%= ctx %>/staff/requests" method="post" class="progress-form">
                                         <input type="hidden" name="action" value="progress">
                                         <input type="hidden" name="id" value="<%= r.getId() %>">
+                                        
                                         <select name="status">
-                                            <option value="Đang xử lý"<%= "Đang xử lý".equals(st) ? " selected" : "" %>>Đang xử lý</option>
-                                            <option value="Đã hoàn thành"<%= "Đã hoàn thành".equals(st) ? " selected" : "" %>>Đã hoàn thành</option>
-                                            <option value="Tạm hoãn"<%= "Tạm hoãn".equals(st) ? " selected" : "" %>>Tạm hoãn</option>
+                                            <option value="Đang xử lý" <%= "Đang xử lý".equals(st) ? "selected" : "" %>>Đang xử lý</option>
+                                            <option value="Đã hoàn thành" <%= "Đã hoàn thành".equals(st) ? "selected" : "" %>>Đã hoàn thành</option>
+                                            <option value="Tạm hoãn" <%= "Tạm hoãn".equals(st) ? "selected" : "" %>>Tạm hoãn</option>
                                         </select>
-                                        <input type="text" name="note" placeholder="Ghi chú (tùy chọn)">
-                                        <button type="submit" class="btn btn-primary">
-                                            <i class="fas fa-save" style="margin-right:5px;"></i>Cập nhật
-                                        </button>
+                                        
+                                        <input type="text" name="note" placeholder="Nhập vật tư / Ghi chú...">
+                                        
+                                        <div class="action-btns">
+                                            <button type="submit" class="btn-update" title="Lưu cập nhật"><i class="fas fa-check"></i> Lưu</button>
+                                            <a href="<%= ctx %>/staff/request-detail?id=<%= r.getId() %>" class="btn-detail" title="Xem lịch sử"><i class="fas fa-history"></i></a>
+                                        </div>
                                     </form>
                                 </td>
                             </tr>
                             <% } } else { %>
                             <tr>
-                                <td colspan="5" class="empty-text">Chưa có yêu cầu nào được giao.</td>
+                                <td colspan="5">
+                                    <div class="empty-state">
+                                        <div class="icon-bg"><i class="fas fa-mug-hot"></i></div>
+                                        <h3>Không có công việc nào!</h3>
+                                        <p>Tuyệt vời, hiện tại bạn không có sự cố nào cần xử lý trong mục này.</p>
+                                    </div>
+                                </td>
                             </tr>
                             <% } %>
                         </tbody>
@@ -393,27 +423,7 @@
     </div>
 
     <script>
-        var currentStatusFilter = 'ALL';
-
-        function filterByStatus(status, btnEl) {
-            currentStatusFilter = status;
-            document.querySelectorAll('.filter-tab').forEach(function(b) { b.classList.remove('active'); });
-            btnEl.classList.add('active');
-            ft();
-        }
-
-        function ft() {
-            var v = document.getElementById('srch').value.trim().toLowerCase();
-            document.querySelectorAll('#reqTable tbody tr.row').forEach(function(r) {
-                var textMatch = r.textContent.toLowerCase().indexOf(v) >= 0;
-                var rowStatus = (r.getAttribute('data-status') || '').toLowerCase();
-                var statusMatch = (currentStatusFilter === 'ALL') || rowStatus.includes(currentStatusFilter.toLowerCase());
-                r.setAttribute('data-filtered', (textMatch && statusMatch) ? 'true' : 'false');
-            });
-            if (typeof currentPg !== 'undefined') currentPg = 1;
-            if (typeof initPagination === 'function') initPagination();
-        }
-
+        // JS Phân trang giữ nguyên
         window.addEventListener('DOMContentLoaded', function() {
             if (typeof initPagination === 'function') initPagination();
         });

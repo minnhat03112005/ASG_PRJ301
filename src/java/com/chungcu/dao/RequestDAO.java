@@ -259,6 +259,65 @@ public class RequestDAO {
         r.setUpdatedAt(ts != null ? new java.util.Date(ts.getTime()) : null);
         return r;
     }
+    
+    // Hàm tìm kiếm nâng cao dành riêng cho Staff (Tìm theo Text + Trạng thái)
+    public List<Request> searchForStaff(int staffId, String keyword, String status) throws SQLException {
+        List<Request> list = new ArrayList<>();
+        
+        // Bắt đầu bằng câu query gốc (Luôn luôn lấy yêu cầu của nhân viên này)
+        StringBuilder sql = new StringBuilder(
+                "SELECT r.*, a.number as apt_number, a.block_id, t.name as type_name " +
+                "FROM Requests r " +
+                "JOIN Apartments a ON r.apartment_id = a.id " +
+                "JOIN RequestTypes t ON r.request_type_id = t.id " +
+                "WHERE r.assigned_staff_id = ?"
+        );
+
+        // Nếu người dùng có gõ từ khóa tìm kiếm (q)
+        boolean hasKeyword = (keyword != null && !keyword.trim().isEmpty());
+        if (hasKeyword) {
+            // Tìm trong Tiêu đề, Mô tả hoặc Số phòng (apt_number)
+            sql.append(" AND (r.title LIKE ? OR r.description LIKE ? OR a.number LIKE ?)");
+        }
+
+        // Nếu người dùng chọn một Tab trạng thái cụ thể (khác ALL)
+        boolean hasStatus = (status != null && !status.equals("ALL"));
+        if (hasStatus) {
+            sql.append(" AND r.status = ?");
+        }
+        
+        // Sắp xếp ngày tạo mới nhất lên đầu
+        sql.append(" ORDER BY r.created_at DESC");
+
+        try (java.sql.Connection conn = com.chungcu.util.DBUtil.getConnection();
+             java.sql.PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             
+            int paramIndex = 1;
+            
+            // 1. Set tham số đầu tiên luôn là ID của nhân viên (staffId)
+            ps.setInt(paramIndex++, staffId);
+            
+            // 2. Set tham số cho từ khóa tìm kiếm (nếu có)
+            if (hasKeyword) {
+                String likeKeyword = "%" + keyword.trim() + "%";
+                ps.setString(paramIndex++, likeKeyword); // Cho r.title
+                ps.setString(paramIndex++, likeKeyword); // Cho r.description
+                ps.setString(paramIndex++, likeKeyword); // Cho a.number
+            }
+            
+            // 3. Set tham số cho Trạng thái (nếu có)
+            if (hasStatus) {
+                ps.setString(paramIndex++, status);
+            }
+
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapRow(rs)); // Dùng chung hàm mapRow sẵn có của bạn
+                }
+            }
+        }
+        return list;
+    }
 }
 
 

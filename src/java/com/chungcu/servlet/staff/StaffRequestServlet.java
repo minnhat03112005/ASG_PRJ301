@@ -30,10 +30,31 @@ public class StaffRequestServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
+        
         try {
-            List<Request> requests = requestDAO.findByAssignedStaff(u.getId());
+            // 1. Lấy tham số từ web gửi xuống
+            String q = request.getParameter("q");
+            String status = request.getParameter("status");
+
+            if (status == null || status.isEmpty()) {
+                status = "ALL";
+            }
+
+            List<Request> requests;
+
+            // 2. Kiểm tra xem có đang tìm kiếm không
+            if ((q != null && !q.trim().isEmpty()) || !status.equals("ALL")) {
+                // Nếu có gõ tìm kiếm HOẶC bấm nút Tab trạng thái -> Gọi hàm tìm kiếm
+                requests = requestDAO.searchForStaff(u.getId(), q, status);
+            } else {
+                // Nếu mới vào trang (không tìm kiếm gì) -> Gọi hàm load tất cả như cũ
+                requests = requestDAO.findByAssignedStaff(u.getId());
+            }
+
+            // 3. Trả dữ liệu về cho file JSP
             request.setAttribute("requests", requests);
             request.getRequestDispatcher("/WEB-INF/jsp/staff/requests.jsp").forward(request, response);
+
         } catch (SQLException e) {
             request.setAttribute("error", "Lỗi tải dữ liệu: " + e.getMessage());
             request.getRequestDispatcher("/WEB-INF/jsp/staff/requests.jsp").forward(request, response);

@@ -14,8 +14,9 @@ public class RequestProgressDAO {
 
     private final UserDAO userDAO = new UserDAO();
 
+    // Hàm lấy lịch sử, mình đã đổi ORDER BY ... ASC thành DESC để mới nhất lên đầu
     public List<RequestProgress> findByRequestId(int requestId) throws SQLException {
-        String sql = "SELECT id, request_id, staff_id, status, note, created_at FROM RequestProgress WHERE request_id = ? ORDER BY created_at ASC";
+        String sql = "SELECT id, request_id, staff_id, status, note, created_at FROM RequestProgress WHERE request_id = ? ORDER BY created_at DESC";
         List<RequestProgress> list = new ArrayList<>();
         try (Connection conn = DBUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
