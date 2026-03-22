@@ -501,7 +501,7 @@
                                     b.getParkingFee()); String
                                     tot=String.format("%,.0f",
                                     b.getTotal()); %>
-                                <tr class="user-row" data-filtered="true" data-status="<%= badgeTxt %>">
+                                <tr class="user-row" data-filtered="true" data-status="<%= badgeTxt %>"> <-<!-- new 12-3-2026 -->
                                     <td><strong>Phòng <%= aptNum
                                             %></strong></td>
                                     <td>Tháng <%= b.getMonth()

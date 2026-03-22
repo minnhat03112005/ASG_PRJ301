@@ -221,21 +221,15 @@
         <li><a href="<%= currentPath %>/management/bills"><i class="fas fa-file-invoice-dollar"></i><span class="menu-text">Quản lý Hóa đơn</span></a></li>
                     <% } %>
 
-       
-       <%-- STAFF --%>
+        <%-- STAFF --%>
         <% if ("STAFF".equals(role)) { %>
         <li class="menu-header menu-text">Công việc</li>
-        <li><a href="<%= currentPath %>/staff/requests"><i class="fas fa-tools"></i><span class="menu-text">Việc cần xử lý</span></a></li>
-        <% } %>
+        <li><a href="<%= currentPath %>/staff/tasks"><i class="fas fa-tools"></i><span class="menu-text">Việc cần xử lý</span></a></li>
+                    <% } %>
 
         <%-- OWNER - RESIDENT --%>
         <% if ("OWNER".equals(role) || "TENANT_REP".equals(role)) { %>
         <li class="menu-header menu-text">Cư dân</li>
-        <%-- Thêm nút Trang chủ ở đây --%>
-        <li>
-            <a href="<%= currentPath %>/resident/homepage"><i class="fas fa-home"></i><span class="menu-text">Trang chủ</span></a>
-        </li>
-
         <li><a href="<%= currentPath %>/resident/bills"><i class="fas fa-receipt"></i><span class="menu-text">Chi tiết Phí hàng tháng</span></a></li>
         <li><a href="<%= currentPath %>/resident/requests"><i class="fas fa-comment-dots"></i><span class="menu-text">Gửi Yêu cầu sửa chữa</span></a></li>
                     <% } %>

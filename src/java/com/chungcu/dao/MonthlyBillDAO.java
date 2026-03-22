@@ -86,24 +86,6 @@ public class MonthlyBillDAO {
         return list;
     }
 
-    public List<MonthlyBill> searchByApartmentIdAndKeyword(int apartmentId, String keyword) throws SQLException {
-        String sql = SELECT_ALL + "WHERE b.apartment_id = ? AND (b.status LIKE ? OR CAST(b.month AS VARCHAR) LIKE ? OR CAST(b.year AS VARCHAR) LIKE ? OR a.number LIKE ?) ORDER BY b.year DESC, b.month DESC";
-        List<MonthlyBill> list = new ArrayList<>();
-        try (Connection conn = DBUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, apartmentId);
-            String like = "%" + keyword + "%";
-            ps.setString(2, like);
-            ps.setString(3, like);
-            ps.setString(4, like);
-            ps.setString(5, like);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) list.add(mapRow(rs));
-            }
-        }
-        return list;
-    }
-
     /**
      * Them hoa don truc tiep bang apartmentId - KHONG can goi ApartmentDAO.
      * Day la cach nhanh nhat, tranh N+1 queries.

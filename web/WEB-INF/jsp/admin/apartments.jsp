@@ -5,19 +5,6 @@
 <%
     String ctx = request.getContextPath();
     String msg = request.getParameter("msg");
-    if ("added".equals(msg)) {
-        msg = "Thêm căn hộ thành công";
-    } else if ("updated".equals(msg)) {
-        msg = "Chỉnh sửa thành công";
-    } else if ("deleted".equals(msg)) {
-        msg = "Xóa căn hộ thành công";
-    } else if ("resAdded".equals(msg)) {
-        msg = "Thêm thành viên thành công";
-    } else if ("resUpdated".equals(msg)) {
-        msg = "Cập nhật thành viên thành công";
-    } else if ("resDeleted".equals(msg)) {
-        msg = "Xóa thành viên thành công";
-    }
     List<Apartment> apartments = (List<Apartment>) request.getAttribute("apartments");
     List<User> owners = (List<User>) request.getAttribute("owners");
 %>

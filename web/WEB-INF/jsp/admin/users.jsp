@@ -6,13 +6,6 @@
     request.getAttribute("error"); List<User> users = (List<User>) request.getAttribute("users");
         List<Role> roles = (List<Role>) request.getAttribute("roles");
                 User currentUser = (User) session.getAttribute("currentUser");
-    if ("added".equals(msg)) {
-        msg = "Thêm người dùng thành công";
-    } else if ("updated".equals(msg)) {
-        msg = "Chỉnh sửa thành công";
-    } else if ("deleted".equals(msg)) {
-        msg = "Xóa người dùng thành công";
-    }
 %>
 <!DOCTYPE html>
 <html lang="vi">

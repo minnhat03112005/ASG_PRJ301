@@ -7,12 +7,7 @@
     final String ST_SENT = "Đã gửi";
 
     String ctx = request.getContextPath();
-    String rawMsg = request.getParameter("msg");
-    String msg = null;
-    if ("assigned".equals(rawMsg)) msg = "Đã duyệt và đã chọn";
-    else if ("approved".equals(rawMsg)) msg = "Phê duyệt thành công";
-    else if ("rejected".equals(rawMsg)) msg = "Đã từ chối yêu cầu";
-    else if (rawMsg != null) msg = rawMsg;
+    String msg = request.getParameter("msg");
     String q = request.getParameter("q");
     List<Request> reqs = (List<Request>) request.getAttribute("requests");
     List<User> staffList = (List<User>) request.getAttribute("staffList");
@@ -399,9 +394,9 @@
                                     <th>Tiêu đề</th>
                                     <th>Người gửi</th>
                                     <th>Trạng thái</th>
-                                    <th>Nhân viên</th>
+                                    <th>Nh�n vi�n</th>
                                     <th>Ngày tạo</th>
-                                    <th class="col-action-head">Thao tác</th>
+                                    <th class="col-action-head">Thao t�c</th>
                                 </tr>
                             </thead>
                             <tbody>
