@@ -402,7 +402,6 @@
                 box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
             }
 
-            /* QUAN TRỌNG: Ép ẩn các dòng bị đánh dấu false */
             #userTable tbody tr.user-row[data-filtered="false"] {
                 display: none !important;
             }
@@ -455,8 +454,7 @@
                                 Tạo hóa đơn
                             </button>
                         </div>
-                    </div>
-                    <!--- ----------------------------------------new 12-3-2026-------------------------------------------------------------------- -->                
+                    </div>          
                     <div class="filter-tabs">
                         <button class="filter-tab active" onclick="filterByStatus('ALL', this)">Tất cả</button>
                         <button class="filter-tab" onclick="filterByStatus('Đã thanh toán', this)">Đã thanh toán</button>
@@ -566,21 +564,16 @@
                                             method="post"
                                             style="display:inline"
                                             onsubmit="return confirm('Xóa hóa đơn này?')">
-                                            <input
-                                                type="hidden"
-                                                name="action"
-                                                value="delete">
+                                            <input type="hidden" name="action" value="delete">
                                             <input
                                                 type="hidden"
                                                 name="id"
                                                 value="<%= b.getId() %>">
-                                            <button
-                                                type="submit"
-                                                class="btn btn-danger">
-                                                <i class="fas fa-trash-alt"
-                                                   style="margin-right: 6px;"></i>
-                                                Xóa hóa
-                                                đơn
+                                            <button type="button" 
+                                                    onclick="openDeleteModal('<%= b.getId() %>')" 
+                                                    class="btn btn-danger">
+                                                <i class="fas fa-trash-alt" style="margin-right: 6px;"></i>
+                                                Xóa hóa đơn
                                             </button>
                                         </form>
                                         <% } %>
@@ -606,7 +599,7 @@
         </div>
 
         <div id="billModal" class="modal-overlay" onclick="if (event.target === this)
-                                                closeModal()">
+                    closeModal()">
             <div class="modal-box">
                 <h3>
                     <i class="fas fa-file-invoice-dollar"></i>
@@ -700,27 +693,41 @@
             </div>
         </div>
 
-        <script>
+        <div id="deleteModal" class="modal-overlay" onclick="if (event.target === this)
+                    closeDeleteModal()">
+            <div class="modal-box" style="width: 400px; text-align: center;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--danger); margin-bottom: 15px;"></i>
+                <h3 style="justify-content: center;">Xác nhận xóa?</h3>
+                <p style="color: #666; margin-bottom: 25px;">Bạn có chắc chắn muốn xóa hóa đơn này không? <br> Hành động này không thể hoàn tác.</p>
 
-            <%-- new 12-3-2026 ----------------------------------------------------------------------- --%>
-            // Biến lưu trạng thái Tab hiện tại
+                <form id="deleteForm" action="<%= ctx %>/management/bills" method="post">
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="id" id="deleteBillId">
+
+                    <div class="modal-actions" style="justify-content: center;">
+                        <button type="button" onclick="closeDeleteModal()" class="btn btn-action">Hủy bỏ</button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash-alt" style="margin-right: 8px;"></i> Đồng ý xóa
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
             var currentStatusFilter = 'ALL';
 
-            // Hàm gọi khi bấm Tab
             function filterByStatus(status, btnElement) {
                 currentStatusFilter = status;
 
-                // Đổi màu nút Tab
                 document.querySelectorAll('.filter-tab').forEach(function (btn) {
                     btn.classList.remove('active');
                 });
                 btnElement.classList.add('active');
 
-                // Gọi lại chính hàm filterTable gốc của bạn!
                 filterTable();
             }
 
-            // ĐÂY LÀ HÀM CŨ CỦA BẠN - ĐƯỢC GIỮ NGUYÊN LÕI, CHỈ THÊM 1 ĐIỀU KIỆN TAB
             function filterTable() {
                 var q = document.getElementById("searchInput").value.trim().toLowerCase();
 
@@ -733,11 +740,9 @@
                     rowStatus = rowStatus ? rowStatus.toLowerCase() : "";
                     var statusMatch = (currentStatusFilter === 'ALL') || rowStatus.includes(currentStatusFilter.toLowerCase());
 
-                    // 3. Gộp cả 2: Set thuộc tính y như code gốc của bạn
                     r.setAttribute("data-filtered", (textMatch && statusMatch) ? "true" : "false");
                 });
 
-                // 4. Reset phân trang: Code gốc của bạn (Giữ nguyên)
                 if (typeof currentPg !== "undefined")
                     currentPg = 1;
                 if (typeof initPagination === "function")
@@ -758,6 +763,16 @@
 
             function closeModal() {
                 document.getElementById("billModal").classList.remove("open");
+            }
+
+            function openDeleteModal(billId) {
+                document.getElementById("deleteBillId").value = billId;
+                // Hiển thị modal
+                document.getElementById("deleteModal").classList.add("open");
+            }
+
+            function closeDeleteModal() {
+                document.getElementById("deleteModal").classList.remove("open");
             }
 
             function onAptChange() {
