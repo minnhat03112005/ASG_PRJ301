@@ -37,8 +37,8 @@ public class ResidentRequestServlet extends HttpServlet {
             return;
         }
         try {
-            // Chỉ lấy căn hộ mà user là chủ hộ (owner_id)
-            List<Apartment> apartments = apartmentDAO.findByOwner(u.getId());
+            // Lấy căn hộ mà user là chủ hộ hoặc người thuê
+            List<Apartment> apartments = apartmentDAO.findByOwnerOrTenantRep(u.getId());
             List<Request> allRequests = new ArrayList<>();
             for (Apartment a : apartments) {
                 allRequests.addAll(requestDAO.findByApartmentId(a.getId()));
@@ -94,9 +94,11 @@ public class ResidentRequestServlet extends HttpServlet {
                 doGet(request, response);
                 return;
             }
-            // Kiểm tra user có phải chủ hộ của căn hộ này không
-            if (a.getOwner() == null || a.getOwner().getId() != u.getId()) {
-                request.setAttribute("error", "Bạn chỉ có thể tạo yêu cầu cho căn hộ mà bạn là chủ hộ.");
+            // Kiểm tra user có phải chủ hộ hoặc người thuê của căn hộ này không
+            boolean isOwner = (a.getOwner() != null && a.getOwner().getId() == u.getId());
+            boolean isTenant = (a.getTenantRep() != null && a.getTenantRep().getId() == u.getId());
+            if (!isOwner && !isTenant) {
+                request.setAttribute("error", "Bạn chỉ có thể tạo yêu cầu cho căn hộ của bạn.");
                 doGet(request, response);
                 return;
             }

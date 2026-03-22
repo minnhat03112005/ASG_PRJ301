@@ -32,9 +32,14 @@ public class ResidentBillServlet extends HttpServlet {
         }
         try {
             List<Apartment> apartments = apartmentDAO.findByOwnerOrTenantRep(u.getId());
+            String keyword = request.getParameter("q");
             List<MonthlyBill> allBills = new ArrayList<>();
             for (Apartment a : apartments) {
-                allBills.addAll(billDAO.findByApartmentId(a.getId()));
+                if (keyword != null && !keyword.trim().isEmpty()) {
+                    allBills.addAll(billDAO.searchByApartmentIdAndKeyword(a.getId(), keyword.trim()));
+                } else {
+                    allBills.addAll(billDAO.findByApartmentId(a.getId()));
+                }
             }
             request.setAttribute("apartments", apartments);
             request.setAttribute("bills", allBills);

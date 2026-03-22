@@ -7,7 +7,7 @@
               driverClassName="com.microsoft.sqlserver.jdbc.SQLServerDriver"
               url="jdbc:sqlserver://localhost:1433;databaseName=ChungCuDB;encrypt=false;trustServerCertificate=true;loginTimeout=5;"
               username="sa"
-              password="123456"
+              password="123"
               maxTotal="10"
               maxIdle="5"
               minIdle="2"

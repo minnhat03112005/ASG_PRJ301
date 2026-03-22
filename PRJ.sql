@@ -63,3 +63,20 @@ INSERT INTO MoveTimeSlots (slot_name, start_time, end_time) VALUES
 
      USE ChungCuDB;
 ALTER TABLE MonthlyBills ADD water_usage DECIMAL(15,2) NOT NULL DEFAULT 0;
+
+USE ChungCuDB;
+GO
+
+-- Tin 1: Khẩn cấp (Sẽ hiện màu đỏ)
+INSERT INTO Announcements (title, content, type, admin_id) 
+VALUES (N'Sửa chữa máy bơm nước tòa A', N'Do máy bơm trục chính gặp sự cố, tòa A sẽ bị yếu nước từ 22h tối nay đến 5h sáng mai. Rất mong cư dân thông cảm.', 'urgent', 2);
+
+-- Tin 2: Thông báo (Sẽ hiện màu xanh dương)
+INSERT INTO Announcements (title, content, type, admin_id) 
+VALUES (N'Nhắc nhở nộp phí tháng 3', N'Hiện tại đã có thông báo phí tháng 3. Cư dân vui lòng kiểm tra mục "Chi tiết phí hàng tháng" để hoàn thành đúng hạn.', 'info', 2);
+
+-- Tin 3: Sự kiện (Sẽ hiện màu xanh lá)
+INSERT INTO Announcements (title, content, type, admin_id) 
+VALUES (N'Hội thảo Phòng cháy chữa cháy', N'BQL tổ chức buổi diễn tập PCCC tại sân chung vào 9h sáng Chủ Nhật tuần này. Kính mời cư dân tham gia.', 'event', 2);
+
+SELECT * FROM Announcements;

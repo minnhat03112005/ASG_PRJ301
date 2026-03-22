@@ -137,6 +137,15 @@ CREATE TABLE RequestProgress (
     note NVARCHAR(500),
     created_at DATETIME DEFAULT GETDATE()
 );
+-- nơi chứa các thông báo của chung cư
+CREATE TABLE Announcements (
+    id INT PRIMARY KEY IDENTITY(1,1),
+    title NVARCHAR(255) NOT NULL,
+    content NVARCHAR(MAX) NOT NULL,
+    type NVARCHAR(50), 
+    created_at DATETIME DEFAULT GETDATE(),
+    admin_id INT -- Tạm thời bỏ ràng buộc khóa ngoại để tránh lỗi
+);
 
 -- Index cho truy vấn
 CREATE INDEX IX_Apartments_Owner ON Apartments(owner_id);
